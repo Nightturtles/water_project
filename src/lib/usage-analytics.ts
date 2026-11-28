@@ -53,13 +53,20 @@ export function analyticsOptedOut(storage: Pick<FlagStorage, "getItem">): boolea
 }
 
 // Whether usage data may be collected on this device, given what
-// deviceStorage() returned. With storage unavailable the answer is no: the
-// opt-out could not be read, and could not have been saved either, so nothing
-// is collected rather than risk collecting against a choice the device cannot
-// show. This is what the website already does (its gate gives up before
-// loading gtag.js), and what the Settings switch tells the user in that state.
+// deviceStorage() returned. With storage unavailable, or the flag unreadable
+// (getItem throws), the answer is no: the opt-out could not be read, so
+// nothing is collected rather than risk collecting against a choice the
+// device cannot show. This is what the website already does (its gate gives
+// up before loading gtag.js), and what the Settings switch tells the user
+// when storage is unavailable. It reads the flag itself because
+// analyticsOptedOut() answers "not opted out" for an unreadable flag.
 export function analyticsAllowed(storage: Pick<FlagStorage, "getItem"> | null): boolean {
-  return storage !== null && !analyticsOptedOut(storage);
+  if (storage === null) return false;
+  try {
+    return storage.getItem(ANALYTICS_OPT_OUT_KEY) !== "1";
+  } catch (_) {
+    return false;
+  }
 }
 
 // Record the choice. Returns false when storage refused the write, so the

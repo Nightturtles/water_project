@@ -96,6 +96,11 @@ describe("analyticsAllowed", () => {
   test("is false when storage is unavailable", () => {
     expect(analyticsAllowed(null)).toBe(false);
   });
+
+  // An unreadable flag is treated like no storage: the choice is unknown.
+  test("is false when reading the flag throws", () => {
+    expect(analyticsAllowed(throwingStorage)).toBe(false);
+  });
 });
 
 describe("setAnalyticsOptOut", () => {
