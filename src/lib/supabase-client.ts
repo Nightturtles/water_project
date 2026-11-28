@@ -141,16 +141,24 @@ function detectSessionInUrlGuarded(url: URL, params: { [parameter: string]: stri
 // Upgrade requests to keepalive: true when the page is being backgrounded or
 // unloaded. Lets in-flight pushes (from flushPendingSync) survive navigation.
 // 64 KB aggregate body cap, fine for this app's payloads.
+//
+// cache "no-store" keeps every request off the browser's HTTP cache. Supabase
+// sends no cache headers, and after a Back or Forward navigation Chromium
+// answers reads from that cache, without asking the server, until the page
+// has finished loading. A push that read its row that way compared against an
+// old updated_at and its conditional write matched nothing ("kept changing
+// while it was being saved"); a pull applied an old copy of the account.
 export const supabaseClient: SupabaseClient = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
   auth: {
     detectSessionInUrl: detectSessionInUrlGuarded,
   },
   global: {
     fetch: function (url, opts) {
+      const sent: RequestInit = Object.assign({}, opts ?? {}, { cache: "no-store" });
       if (typeof document !== "undefined" && document.visibilityState === "hidden") {
-        opts = Object.assign({}, opts ?? {}, { keepalive: true });
+        sent.keepalive = true;
       }
-      return fetch(url, opts);
+      return fetch(url, sent);
     },
   },
 });
