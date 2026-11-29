@@ -15,6 +15,7 @@
     "build": "vite build",
     "preview": "vite preview --port 4173",
     "build:verify": "node scripts/verify-build.cjs",
+    "capacitor:copy:after": "node scripts/native-render-block.mjs",
     "mcp:build": "node scripts/build-mcp-core.mjs",
     "mcp:check": "node scripts/build-mcp-core.mjs --check",
     "screenshots": "node scripts/capture-screenshots.mjs --platform both",
