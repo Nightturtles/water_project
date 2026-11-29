@@ -5,7 +5,7 @@
 1. **recipe.html source-water auto-persist** — per-ion edits in the Starting Water section round-trip through localStorage and survive a page reload, but only on the "custom" preset (saved presets are overwritten by `activateSourcePreset` during init).
 2. **index.html creator-gated share prompt** (commit ae7376e) — after "Save Changes" on a target profile, the share-to-library prompt appears for the recipe's creator and is suppressed for non-creators (e.g. saved-from-library copies). The gate lives in `src/components/script.ts`'s `offerShareAfterEdit(profileKey, profile)`, which delegates to `maybeOfferSharePrompt`/`isUserTheCreator` in `src/components/ui-shared.ts`. A regression that fires the prompt on every non-creator edit is exactly the bug ae7376e fixed.
 
-Spec: [smoke-recipe.spec.ts](smoke-recipe.spec.ts) codifies both. The signed-in creator-gated flow (Scope item 2 / Steps 3–5 below) needs the same `.env.test` credentials as `smoke-sync.spec.ts` (CAFELYTIC_TEST_EMAIL / CAFELYTIC_TEST_PASSWORD); when missing, the signed-in describe is `test.skip`-ed. Steps 1–2 (anonymous recipe.html persistence) run for everyone.
+Spec: [smoke-recipe.spec.ts](smoke-recipe.spec.ts) codifies both (Steps 1–4, plus a check that "Edit Minerals" opens the mineral picker on recipe.html); Steps 5 and 6 are runbook-only. The signed-in creator-gated flow (Scope item 2 / Steps 3–4 below; Step 5 needs a sign-in too) needs the same `.env.test` credentials as `smoke-sync.spec.ts` (CAFELYTIC_TEST_EMAIL / CAFELYTIC_TEST_PASSWORD); when missing, the signed-in describe is `test.skip`-ed. Steps 1–2 (anonymous recipe.html persistence) run for everyone.
 
 **Naming note**: this runbook used to be titled "Recipe Builder" and described both flows as recipe.html-only. That was incorrect — the creator-gated share prompt is on **index.html** (the Calculator), not recipe.html. The runbook below has been corrected. Treat the spec as the source of truth.
 
@@ -22,7 +22,7 @@ Spec: [smoke-recipe.spec.ts](smoke-recipe.spec.ts) codifies both. The signed-in 
 
 - Navigate to `/recipe.html`.
 - Assert `<h1>` contains `Recipe Builder`.
-- Assert `<h2>` headings present: `Starting Water`, `Brew Method`, `Add Minerals`, `Final Water Profile`.
+- Assert level-2 headings named `Starting Water`, `Brew Method`, `Add Minerals`, `Final Water Profile`. (The first three carry a step number in an `aria-hidden` `.step-num` span, so the raw text is e.g. `1Starting Water`; match the accessible name, as the spec does.)
 - Console: zero `error`-level entries.
 
 ### 2. recipe.html source water auto-persist (custom preset only)

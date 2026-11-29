@@ -18,8 +18,9 @@
 //       - if the signed-in user IS the creator → #share-prompt-overlay shows
 //       - if they are NOT the creator (e.g. saved a copy from the library)
 //         → #share-prompt-overlay stays hidden
-//     The gate lives in script.js's `offerShareAfterEdit(key, wasCreator)`,
-//     which short-circuits when wasCreator is false. The runbook framed
+//     The gate lives in src/components/script.ts's
+//     `offerShareAfterEdit(profileKey, profile)`, which delegates to
+//     `maybeOfferSharePrompt` in ui-shared.ts. The runbook framed
 //     this as a recipe.html flow with #source-save-changes-btn, but that
 //     selector is the source-water save (which has no share prompt at all).
 //     The actual creator-gated path is on the Calculator page via
