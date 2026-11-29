@@ -13,6 +13,14 @@
         <item name="windowActionBar">false</item>
         <item name="windowNoTitle">true</item>
         <item name="android:windowBackground">@color/windowBg</item>
+        <!-- BridgeActivity applies this theme on top of the launch theme
+             below, and anything it leaves unset keeps the launch theme's
+             value. The launch theme sets android:background to the splash
+             image, which every view without a background of its own then
+             inherits: each option row of a <select> dialog was drawn with
+             the full splash behind it and grew to the image's size, so the
+             dialog filled the screen. Clear it here. -->
+        <item name="android:background">@null</item>
     </style>
 
 

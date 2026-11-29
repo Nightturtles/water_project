@@ -5029,11 +5029,6 @@ footer {
   flex-shrink: 0;
 }
 
-.mineral-selector-modal-list {
-  overflow-y: auto;
-  padding-right: 0.25rem;
-}
-
 /* Tab nav + panels inside the mineral selector modal. Matches the
    .brew-method-toggle pattern used elsewhere on the site. */
 .mineral-selector-tabs {
@@ -5160,11 +5155,14 @@ body.modal-scroll-lock {
 /* Keep a drag inside a modal's scrollable region from chaining out to the
    document once it hits the top/bottom (honored on WebKit iOS 16+; the body
    lock above is the floor for older engines). One rule covers every modal
-   scroll container so new modals only need to add their selector here. */
+   scroll container so new modals only need to add their selector here.
+   List only boxes that really scroll. Chromium (Android WebView) honors
+   `contain` on an overflow:auto box even when it has nothing to scroll, so
+   such a box nested inside the real scroller swallows every drag that starts
+   on it: the Direct Dose list did this inside .mineral-selector-tab-panels. */
 .rx-detail-scroll,
 .library-picker-list,
 .mineral-selector-tab-panels,
-.mineral-selector-modal-list,
 .stock-editor-form,
 .diy-editor-form,
 .rx-edit-overlay,
