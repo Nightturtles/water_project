@@ -42,9 +42,16 @@ function htmlFiles(dir) {
   return out;
 }
 
-/** Rewrites every .html file under `dir`; returns how many changed. */
+const MARKED_MODULE_SCRIPT = /<script\b(?=[^>]*\btype="module")(?=[^>]*\bblocking="render")/;
+
+/**
+ * Rewrites every .html file under `dir`. Returns how many files it changed
+ * and how many now have a render-blocking module script (changed or already
+ * marked by an earlier run).
+ */
 export function rewriteDir(dir) {
   let changed = 0;
+  let marked = 0;
   for (const file of htmlFiles(dir)) {
     const before = readFileSync(file, "utf8");
     const after = addRenderBlocking(before);
@@ -52,8 +59,9 @@ export function rewriteDir(dir) {
       writeFileSync(file, after);
       changed++;
     }
+    if (MARKED_MODULE_SCRIPT.test(after)) marked++;
   }
-  return changed;
+  return { changed, marked };
 }
 
 function main() {
@@ -63,14 +71,21 @@ function main() {
     if (process.env.CAPACITOR_PLATFORM_NAME !== "android") return;
     dir = join(repoRoot, "android", "app", "src", "main", "assets", "public");
   }
-  const changed = rewriteDir(resolve(dir));
-  if (changed === 0) {
-    // A sync that copied pages but marked none would ship the pop-in again
-    // without anyone noticing, so fail the sync instead.
+  const { changed, marked } = rewriteDir(resolve(dir));
+  if (marked === 0) {
+    // A sync that copied pages with no module script to mark would ship the
+    // pop-in again without anyone noticing, so fail the sync instead. A
+    // directory that an earlier run already marked is fine.
     console.error("[native-render-block] no module scripts found under " + dir);
     process.exit(1);
   }
-  console.log("[native-render-block] marked module scripts in " + changed + " pages");
+  console.log(
+    "[native-render-block] module scripts are render-blocking in " +
+      marked +
+      " pages (" +
+      changed +
+      " changed)",
+  );
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main();

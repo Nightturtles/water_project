@@ -1,5 +1,8 @@
 import { describe, it, expect } from "vitest";
-import { addRenderBlocking } from "../scripts/native-render-block.mjs";
+import { mkdtempSync, writeFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { addRenderBlocking, rewriteDir } from "../scripts/native-render-block.mjs";
 
 describe("addRenderBlocking", () => {
   it("marks module scripts and leaves classic and inline scripts alone", () => {
@@ -19,5 +22,19 @@ describe("addRenderBlocking", () => {
   it("does not mark a script twice", () => {
     const once = addRenderBlocking('<script type="module" src="a.js"></script>');
     expect(addRenderBlocking(once)).toBe(once);
+  });
+});
+
+describe("rewriteDir", () => {
+  it("counts pages already marked by an earlier run, and pages with nothing to mark", () => {
+    const dir = mkdtempSync(join(tmpdir(), "render-block-"));
+    try {
+      writeFileSync(join(dir, "a.html"), '<script type="module" src="a.js"></script>');
+      writeFileSync(join(dir, "b.html"), "<script>1;</script>");
+      expect(rewriteDir(dir)).toEqual({ changed: 1, marked: 1 });
+      expect(rewriteDir(dir)).toEqual({ changed: 0, marked: 1 });
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });
