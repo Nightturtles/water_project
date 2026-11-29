@@ -110,7 +110,7 @@ Two automated backstops catch what slips through:
 
 Every change that touches `src/lib/sync.ts`, `src/lib/storage.ts`, or row-level-security migrations has user-data risk. The bugs fixed in commits `6d8cd63`, `6464fdb`, `9f89a2e` all slipped past review and cost users recipes. Before merging anything in those files:
 
-1. Run the full `npm run test:e2e` before any push, not only `npm run test:e2e -- smoke-sync` (that spec is the codified subset of Steps 1, 2, 4, 7, 9, 13 covering the load-bearing sync round-trips; other specs pin auth and storage behaviour the subset misses). `e2e/smoke-sync.md` is the manual full-coverage walk.
+1. Run the full `npm run test:e2e` before any push, not only `npm run test:e2e -- smoke-sync` (that spec is the codified subset of Steps 1, 2, 4, 7, 9, 13 covering the load-bearing sync round-trips; other specs pin auth and storage behaviour the subset misses). `e2e/smoke-sync.md` is the manual full-coverage walk. A green local run only counts if the signed-in tests ran: they need `CAFELYTIC_TEST_EMAIL` and `CAFELYTIC_TEST_PASSWORD` in `.env.test` (see below) and are skipped without them, so check that the run reports no skipped `smoke-sync` tests.
 2. Re-read the affected `supabase/migrations/` file end-to-end — do not trust diffs alone.
 3. Prefer one extra PR round over a production rollback.
 
