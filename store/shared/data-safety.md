@@ -9,8 +9,7 @@ This file is the record of the answers. Only the owner enters them in the consol
 Update this list when a console changes.
 
 - **App Store Connect label:** Email Address, User ID, Other User Content, Crash Data, Performance Data and Other Diagnostic Data, plus the three _Firebase Analytics_ types: Product Interaction, Device ID and Coarse Location. The owner added User ID and Other Diagnostic Data on 2026-11-26, and the three analytics types on 2026-11-28, ahead of the first build that contains the SDK; the other four are as this file recorded them for 1.2.2. None of it was read back from the console.
-- **Play Console form:** filled in by the owner on 2026-11-26, as the first seven rows of the table below. On 2026-11-28 the owner added the two _Firebase Analytics_ rows (Device or other IDs, Approximate location) and saved the form without sending it for review; Play sends it with the next change that goes to review, which should be the first build that contains the SDK. Not read back from the console.
-- **Not yet live on Play (as of 2026-11-28):** the two _Firebase Analytics_ rows above, until that saved change has been through review. The native apps gain the Firebase Analytics SDK in the first build after 1.3. See "Usage analytics in the native apps" under the decisions.
+- **Play Console form:** filled in by the owner on 2026-11-26, as the first seven rows of the table below. On 2026-11-28 the owner added the two _Firebase Analytics_ rows (Device or other IDs, Approximate location) and saved the form. It was sent for review with the 1.3.1 upload to the internal track that morning (versionCode 4, the first build that contains the SDK), and Play Console showed the submission as published the same day. The answers themselves were not read back from the console.
 
 ## Play Console — Data safety form
 
