@@ -1,5 +1,6 @@
 // Polyfills for the oldest WebViews the native apps run on. Imported first by
-// both module entries (legacy-globals.ts and oauth-consent.ts).
+// legacy-globals.ts and oauth-consent.ts (script.ts, the third module entry,
+// only ever loads after legacy-globals.ts).
 //
 // Array.prototype.at needs Chrome 92 / Safari 15.4. The app's own code does not
 // call it, but @sentry/browser 11 does, in the layout-shift and interaction

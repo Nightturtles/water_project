@@ -17,18 +17,18 @@
 - Read console logs — zero `error`-level entries. (A Supabase-related `error` during anonymous load is a regression; auth isn't required on index.)
 
 ### 2. Starting Water section renders
-- Assert an `<h2>` with text `Starting Water` is visible.
+- Assert a level-2 heading named `Starting Water` is visible. (The three section headings carry a step number in an `aria-hidden` `.step-num` span, so the raw text is `1Starting Water`; match the accessible name, as the spec does with `getByRole("heading", { name })`.)
 - Assert the source profile preset buttons render (container id `source-presets`).
 - Assert all 8 ion inputs render with id prefix `src-` (`src-calcium`, `src-magnesium`, `src-alkalinity`, `src-potassium`, `src-sodium`, `src-sulfate`, `src-chloride`, `src-bicarbonate`).
 
 ### 3. Target profile buttons render
-- Assert an `<h2>` with text `Target Water Profile` is visible.
+- Assert a level-2 heading named `Target Water Profile` is visible.
 - Assert the profile buttons container (`profile-buttons`) has at least 3 preset items (elements with `data-profile`).
 
 ### 4. Volume unit toggle
 - The volume input (`#volume`) + unit select (`#volume-unit`) are present.
 - Change `#volume` to `2` and `#volume-unit` to a non-default option.
-- Assert the "Add to Your Water" recommendations (`<h2>Add to Your Water</h2>` section) re-renders without throwing.
+- Assert the "Add to Your Water" recommendations (the section under the level-2 heading named `Add to Your Water`) re-renders without throwing.
 
 ### 5. Theme init race (FOUC guard)
 A post-navigation `page.evaluate` can't detect FOUC — by the time Playwright is inspecting the DOM, `theme-init.js` has already run. Install a probe *before* navigation instead:

@@ -2,7 +2,7 @@
 
 End-to-end checklist for shipping a build to TestFlight (iOS) and to the Play Console Internal Testing track (Android). Steps 1-5 are one-time setup; ongoing uploads are just steps 6 and 7.
 
-Where this stands: the iOS path is in use (steps 1-3 are done and every release so far has gone out through step 6). The Android path has not had its first upload yet: steps 4, 5 and the keystore come first, and section 7 covers the first upload. Running either script before its setup is done exits non-zero with a clear hint about what's missing.
+Where this stands: the iOS path is in use (steps 1-3 are done and every release so far has gone out through step 6). The Android path is in use too (steps 4 and 5 and the keystore are done): the first AAB was uploaded by hand, the app is published on the internal track, and uploads now go out through step 7 with no flag. The app is not in production on Play yet; the closed test in step 4 comes first. Running either script before its setup is done exits non-zero with a clear hint about what's missing.
 
 ## 1. Apple Developer Program (one-time, $99/year)
 
@@ -99,6 +99,10 @@ Also do the keystore setup from `store/android/KEYSTORE.md` if you haven't alrea
 scripts/upload-testflight.sh
 ```
 
+**Xcode version.** Build with Xcode 27 or later (27.2 is what the release Mac has since 2026-11-28). From April 2027 App Store Connect refuses uploads that were not built with the iOS 27 SDK (Apple's ITMS-90725 notice). An app built with that SDK must use the UIKit scene lifecycle, which the shell does (`ios/App/App/SceneDelegate.swift` plus the `UIApplicationSceneManifest` in `ios/App/App/Info.plist`); without either the app compiles but stops at launch with "UIScene life cycle is required for apps built with this SDK".
+
+**Launch the build before uploading.** CI's `ios-build` job only compiles, on the runner's older Xcode, and never starts the app, so a launch-time failure like the one above passes CI. After any change to the iOS shell or an Xcode upgrade, run the app in a simulator or on a phone first.
+
 What happens:
 
 1. `npm run build && npx cap sync ios` regenerates the web bundle and updates the native shell.
@@ -160,4 +164,4 @@ This split is deliberate: TestFlight builds for the same "1.0" can have build nu
 
 **`exportArchive Cloud signing permission error` / `Provisioning profile ... doesn't include signing certificate "Apple Distribution: ..."`**: the App Store profile predates your current distribution cert and `xcodebuild` tried to regenerate it via cloud signing, but the API key isn't **Admin**. Generate or switch to an Admin API key (see step 2) and re-run. The script passes the key to `xcodebuild` (`-authenticationKey*` flags) precisely so this regeneration is headless — it only works with an Admin key.
 
-**`xcrun altool` deprecation warning**: as of Xcode 16 altool still works for App Store uploads. Apple has been threatening to remove it for years. If a future Xcode actually removes it, the replacement for App Store uploads is `xcrun iTMSTransporter`. The script will need a swap then.
+**`xcrun altool` deprecation warning**: altool still ships with Xcode 27.2 and is still the upload path for App Store builds. Apple has been threatening to remove it for years. If a future Xcode actually removes it, the replacement for App Store uploads is `xcrun iTMSTransporter`. The script will need a swap then.

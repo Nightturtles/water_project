@@ -142,6 +142,7 @@ Read the **whole** comment list of each thread, newest last: the latest CodeRabb
 - CodeRabbit comments/reviews were fetched and reviewed after the latest push (hard requirement, regardless of delay); a rate-limited pass does not count.
 - No unresolved CodeRabbit (or similar) items remain that were committed-to — or any disagreement/uncertainty is documented with the user.
 - Every file-based merge gate under **This repo** is satisfied, or the PR is stopped and waiting on the user.
+- The docs pass in CLAUDE.md ("Docs pass before you finish") was done for the PR's final diff, fixes pushed during this loop included: a review fix that renames a file, label, selector or command updates the docs that state it in the same commit.
 
 ## Merge
 

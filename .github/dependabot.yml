@@ -4,11 +4,12 @@
 # setting: Settings > Code security > Dependabot security updates.
 #
 # Notes for whoever lands these PRs (see .claude/skills/pr-babysit-merge):
-# - Dependabot-triggered workflows don't receive Actions secrets, so the
-#   signed-in e2e describes (smoke-sync, smoke-recipe) skip on these PRs. The
-#   push-to-main run has the secrets and gates the deploy, so a broken bump
-#   blocks the publish instead of shipping. Bumps to @supabase/supabase-js
-#   deserve a local `npm run test:e2e` with .env.test before merging.
+# - Dependabot-triggered workflows read Dependabot secrets, not Actions
+#   secrets. The test-account credentials are set as Dependabot secrets too,
+#   so the signed-in e2e describes (smoke-sync, smoke-recipe) run on these
+#   PRs; without them the e2e job fails (the specs throw in CI when the
+#   credentials are missing). Bumps to @supabase/supabase-js still deserve a
+#   local `npm run test:e2e` with .env.test before merging.
 # - @capacitor/* bumps also need `npm run build && npx cap sync` committed:
 #   ios/App/CapApp-SPM/Package.swift pins capacitor-swift-pm to an exact
 #   version, and Dependabot only edits package.json / package-lock.json.

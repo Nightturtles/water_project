@@ -85,6 +85,6 @@ Both stores' user-generated-content rules ask for more than the app has today:
 - **Apple** (App Review Guideline 1.2): a way to report offensive content with timely responses, and the ability to block abusive users, alongside filtering and published contact info.
 - **Google Play** (User Generated Content policy): apps with publicly accessible UGC "must implement in-app functionality to report users and content, and to block users", plus clear terms of use.
 
-Today there is no pre-publication filter, no per-recipe report action, and no user blocking: the only channel is the Support page contact form and email, and published text is removed by hand. Apple approved 1.0 and 1.1 with the older reviewer note (name only); 1.2, 1.2.1 and 1.2.2 have shipped since.
+Today there is no pre-publication filter, no per-recipe report action, and no user blocking: the only channel is the Support page contact form and email, and published text is removed by hand. Apple approved 1.0 and 1.1 with the older reviewer note (name only); 1.2, 1.2.1, 1.2.2 and 1.3 have shipped since.
 
 **Decision (2026-11-06): deferred until a store review flags it.** Build in-app reporting (and user blocking, which Play requires) only if an Apple or Google review cites Guideline 1.2 or the UGC policy. No deadline is set for either platform until then.

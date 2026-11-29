@@ -184,8 +184,8 @@ chmod 600 "$ALTOOL_KEY_DIR/AuthKey_${APP_STORE_CONNECT_API_KEY_ID}.p8"
 
 echo "==> Uploading to App Store Connect"
 # xcrun altool is deprecated in favor of notarytool for notarization, but for
-# App Store / TestFlight uploads altool is still the supported path as of
-# Xcode 16. If a future Xcode removes altool entirely, swap this block for:
+# App Store / TestFlight uploads altool is still the supported path, and
+# still ships with Xcode 27.2. If a future Xcode removes altool entirely, swap this block for:
 #   xcrun notarytool submit ... (no, notarytool is notarization-only)
 #   xcrun iTMSTransporter -m upload ... (the old fallback)
 xcrun altool --upload-app \
