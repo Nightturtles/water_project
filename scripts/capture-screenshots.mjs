@@ -287,8 +287,8 @@ async function captureScene(browser, device, scene, platform) {
   });
 
   // Render the Capacitor (native) view, not the plain web view. The native
-  // shell injects a bottom tab bar, slims the top nav to a brand-only strip,
-  // and adds the is-capacitor / platform-ios body classes — all gated on
+  // shell shows a bottom tab bar, slims the top nav to a brand-only strip,
+  // and adds the is-capacitor / platform-ios classes on <html> — all gated on
   // Capacitor.isNativePlatform() (see ui-shared.ts injectBottomNav). The web
   // build leaves those off, so a plain capture looks like cafelytic.com.
   //

@@ -5220,7 +5220,7 @@ body.modal-scroll-lock {
 /* ========================
    Capacitor bottom nav + More sheet (native only)
    Built by injectBottomNav() in src/components/ui-shared.ts when isNativeApp()
-   is true (which also adds body.is-capacitor). Colors map to existing tokens
+   is true (which also puts is-capacitor on <html>). Colors map to existing tokens
    so light/dark theming is inherited; two dark overrides at the end restore
    contrast where --blue-50 / --gray-100 collapse onto --surface (#1e293b).
    Stack sits below z-index 200 so the shared .confirm-overlay (the delete-
@@ -5230,8 +5230,8 @@ body.modal-scroll-lock {
 /* Slim the shared top nav to a brand-only strip in native — the bottom bar +
    More sheet own navigation and auth there. (The save-status indicator lives in
    <header>, outside .nav-links, so it stays visible.) */
-body.is-capacitor .nav-links,
-body.is-capacitor .nav-hamburger {
+html.is-capacitor .nav-links,
+html.is-capacitor .nav-hamburger {
   display: none;
 }
 /* Clear the fixed bottom bar so page content isn't hidden behind it. The
@@ -5242,17 +5242,17 @@ body.is-capacitor .nav-hamburger {
    (see .bottom-nav) + 7px breathing room below the footer text; the native
    scroll-indicator inset in CafelyticViewController.swift mirrors the same
    61px (as 62pt with a 1pt buffer). */
-body.is-capacitor footer {
+html.is-capacitor footer {
   padding-bottom: calc(68px + env(safe-area-inset-bottom, 0px));
 }
 
 /* iOS native only: drop the brand-only top strip (it overlaps the status-bar
    clock) and pad page content below the status bar / notch instead. The page's
    own <header> already shows the title, so the strip is redundant. */
-body.platform-ios .site-nav {
+html.platform-ios .site-nav {
   display: none;
 }
-body.platform-ios {
+html.platform-ios body {
   padding-top: env(safe-area-inset-top, 0px);
 }
 /* Android native: the strip stays, but the WebView draws edge to edge under
@@ -5261,10 +5261,23 @@ body.platform-ios {
    sticky strip by the top inset. Its background then backs the status bar
    and the brand sits below the clock. On older WebViews Capacitor pads the
    window natively and reports a zero inset, so this adds nothing there. */
-body.is-capacitor:not(.platform-ios) .site-nav {
+html.is-capacitor:not(.platform-ios) .site-nav {
   padding-top: calc(0.5rem + env(safe-area-inset-top, 0px));
 }
 
+/* The brand strip and bottom bar are in every page's HTML (partials/
+   native-chrome.html) so the app's first frame of each page has them. They
+   stay hidden on the website; theme-init.js puts is-capacitor on <html>
+   before first paint. ui-shared.ts replaces the strip with the full top nav
+   (same size in the app, where the links are hidden), so nothing moves. */
+.site-nav--static,
+.bottom-nav {
+  display: none;
+}
+html.is-capacitor:not(.platform-ios) .site-nav--static,
+html.is-capacitor .bottom-nav {
+  display: flex;
+}
 /* --- Bottom bar --- */
 .bottom-nav {
   position: fixed;
@@ -5272,7 +5285,6 @@ body.is-capacitor:not(.platform-ios) .site-nav {
   right: 0;
   bottom: 0;
   z-index: 100;
-  display: flex;
   background: var(--surface);
   border-top: 1px solid var(--gray-200);
   box-shadow: 0 -2px 10px rgba(15, 23, 42, 0.04);

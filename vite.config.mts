@@ -2,7 +2,7 @@ import { defineConfig, type Plugin } from "vite";
 import { viteStaticCopy } from "vite-plugin-static-copy";
 import { sentryVitePlugin } from "@sentry/vite-plugin";
 import { readFileSync } from "node:fs";
-import { resolve, dirname } from "node:path";
+import { resolve, dirname, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 // Resolve __dirname for an ESM-style TS config evaluated by Vite's loader.
@@ -10,17 +10,31 @@ const root = dirname(fileURLToPath(import.meta.url));
 
 // Build-time HTML partials: replace `<!-- @partial:NAME -->` markers in the HTML
 // entries with the contents of partials/NAME.html. Lets the pages share one
-// canonical <head> (CSP, favicon, stylesheet, analytics/theme init) instead of
-// copy-pasting it into every file. order:"pre" runs before Vite's own HTML asset
+// canonical <head> (CSP, favicon, stylesheet, analytics/theme init) and the
+// native app's nav markup instead of copy-pasting them into every file. order:"pre" runs before Vite's own HTML asset
 // processing, so the expanded markup is hashed/bundled exactly as if inline.
 function htmlPartials(): Plugin {
   return {
     name: "html-partials",
     transformIndexHtml: {
       order: "pre",
-      handler(html: string): string {
+      handler(html: string, ctx): string {
+        // The page being built, relative to the repo root ("recipe.html",
+        // "privacy/index.html"). Partials can use three tokens that depend on
+        // it: %BASE% (the path back to the root, "" or "../"), and
+        // %ACTIVE(a.html,b.html)% / %CURRENT(...)%, which become ` active` /
+        // ` aria-current="page"` on the listed pages and nothing elsewhere.
+        const page = relative(root, ctx.filename).split(sep).join("/");
+        const base = "../".repeat(page.split("/").length - 1);
+        const onPage = (pages: string): boolean => pages.split(",").includes(page);
         return html.replace(/[ \t]*<!-- @partial:([\w-]+) -->/g, (_match, name) =>
-          readFileSync(resolve(root, "partials", `${name}.html`), "utf8").replace(/\n+$/, ""),
+          readFileSync(resolve(root, "partials", `${name}.html`), "utf8")
+            .replace(/\n+$/, "")
+            .replace(/%BASE%/g, base)
+            .replace(/%ACTIVE\(([^)]*)\)%/g, (_m, pages) => (onPage(pages) ? " active" : ""))
+            .replace(/%CURRENT\(([^)]*)\)%/g, (_m, pages) =>
+              onPage(pages) ? ' aria-current="page"' : "",
+            ),
         );
       },
     },

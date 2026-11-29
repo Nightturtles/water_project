@@ -14,6 +14,20 @@
       : theme;
   document.documentElement.setAttribute("data-theme", resolved);
 
+  // Native app only: flag <html> before first paint so the bottom bar and
+  // brand strip that are in the page's HTML (partials/native-chrome.html) show
+  // in the very first frame. Capacitor defines window.Capacitor before any
+  // page script runs. ui-shared.ts sets the same classes again on
+  // DOMContentLoaded, as a backstop.
+  try {
+    const cap = window.Capacitor;
+    if (cap && cap.isNativePlatform && cap.isNativePlatform()) {
+      const cls = document.documentElement.classList;
+      cls.add("is-capacitor");
+      if (cap.getPlatform && cap.getPlatform() === "ios") cls.add("platform-ios");
+    }
+  } catch (e) {}
+
   const wk = window.webkit;
 
   // Native iOS only: tell the shell the in-app theme ("system"/"light"/"dark")
