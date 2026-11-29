@@ -44,7 +44,7 @@ their top-level code can throw. (The old CDN Loader Script and its
 
 - `tracesSampleRate: 0.1` — 10% performance sampling (BrowserTracing is enabled in code via `Sentry.browserTracingIntegration()` in the `integrations` array).
 - `replaysSessionSampleRate: 0` — do not record sessions for everyone.
-- `replaysOnErrorSampleRate: 1.0` — record a replay whenever an error fires (Session Replay is enabled in code via `Sentry.replayIntegration()`).
+- `replaysOnErrorSampleRate: 1.0` — record a replay whenever an error fires (Session Replay is enabled in code via `Sentry.replayIntegration()`). Replay is not in the `integrations` array: `startReplayAfterLoad` adds it about a second after each page has loaded, because its start-up (a snapshot of the whole page) was the one part of Sentry that slowed page loads, by 75 to 90 ms of 300 ms on a low-end Android phone. An error in that first second is reported without a replay.
 - `beforeSend` — drops `event.request.cookies` before send to avoid leaking Supabase auth cookies.
 - `dataCollection` — pinned to the restrictive baseline (no user info / IP address, no cookies, no HTTP request or response bodies). SDK v11 collects all of these when the option is left unset; the privacy page promises Sentry never receives credentials or recipe contents, so do not remove it without updating that page and the store privacy labels.
 - `attachStacktrace: false` — v11 defaults this to `true`, which would attach the same synthetic stack trace to every `captureMessage` sent through `reportError` (`src/lib/report.ts`) and regroup those issues by call site instead of by message.

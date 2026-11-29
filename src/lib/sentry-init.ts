@@ -66,6 +66,10 @@ function localOptIn(): boolean {
   }
 }
 
+// How long after the page has loaded Session Replay is added (see
+// startReplayAfterLoad).
+const REPLAY_START_DELAY_MS = 1000;
+
 // `location` is missing only under the unit tests, which import this module
 // for sentryEnvironment and must not start a client.
 const environment =
@@ -81,7 +85,8 @@ if (environment && !sentryDisabled()) {
     tracesSampleRate: 0.1,
     replaysSessionSampleRate: 0,
     replaysOnErrorSampleRate: 1.0,
-    integrations: [Sentry.browserTracingIntegration(), Sentry.replayIntegration()],
+    // Session Replay is added later, by startReplayAfterLoad below.
+    integrations: [Sentry.browserTracingIntegration()],
     // SDK v11 replaced `sendDefaultPii` with `dataCollection`, and leaving it
     // unset now collects cookies, user info (IP address) and HTTP request and
     // response bodies. Our Supabase requests carry sign-in credentials and
@@ -121,4 +126,32 @@ if (environment && !sentryDisabled()) {
       return event;
     },
   });
+  startReplayAfterLoad();
+}
+
+// Session Replay starts recording the moment it is added: it walks the whole
+// page to take a snapshot, then watches every change. Added inside init(),
+// that work ran before the page's first paint on every page load; on a Galaxy
+// A16 it was 75 to 90 ms of a 300 ms load, where error reporting and tracing
+// together cost nothing measurable. So add it once the page has loaded and
+// the main thread is idle. The cost of waiting: an error in the first second
+// or so after a page loads is still reported, but arrives without a replay.
+function startReplayAfterLoad(): void {
+  const start = function (): void {
+    try {
+      Sentry.addIntegration(Sentry.replayIntegration());
+    } catch (_) {
+      // Replay is optional; error reporting is already running without it.
+    }
+  };
+  const whenIdle = function (): void {
+    // No requestIdleCallback in WKWebView (iOS): the delay alone has to do.
+    if (typeof requestIdleCallback === "function") requestIdleCallback(start, { timeout: 2000 });
+    else start();
+  };
+  const afterLoad = function (): void {
+    setTimeout(whenIdle, REPLAY_START_DELAY_MS);
+  };
+  if (document.readyState === "complete") afterLoad();
+  else window.addEventListener("load", afterLoad, { once: true });
 }
