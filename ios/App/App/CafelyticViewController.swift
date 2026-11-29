@@ -11,7 +11,7 @@ import Capacitor
 //    no-content moment regardless of backgroundColor. We seed isOpaque = false
 //    BEFORE super.viewDidLoad() so the save/restore keeps it false for every
 //    navigation, and theme every surface that can show (WebView, its scroll
-//    view, the VC view, and the host UIWindow in AppDelegate).
+//    view, the VC view, and the host UIWindow in SceneDelegate).
 //
 // 2) Light/dark mismatch. The in-app theme (cw_theme in localStorage) is
 //    independent of the iOS *system* appearance. With "app = light, phone =

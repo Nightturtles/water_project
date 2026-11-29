@@ -4,17 +4,8 @@ import Capacitor
 @UIApplicationMain
 class AppDelegate: UIResponder, UIApplicationDelegate {
 
-    var window: UIWindow?
-
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
-        // Theme the host window so the blank frame between full-page navigations
-        // shows the app background (not black) behind the non-opaque WebView, and
-        // seed the interface style from the persisted in-app theme so the first
-        // navigation after launch matches the app (not the iOS system) appearance.
-        // See CafelyticViewController for the full anti-flash rationale.
-        window?.overrideUserInterfaceStyle = cafelyticInterfaceStyle(
-            for: UserDefaults.standard.string(forKey: cafelyticThemeKey))
-        window?.backgroundColor = .cafelyticBackground
+        // The window, its theming and incoming links belong to SceneDelegate.
         return true
     }
 
@@ -38,19 +29,6 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 
     func applicationWillTerminate(_ application: UIApplication) {
         // Called when the application is about to terminate. Save data if appropriate. See also applicationDidEnterBackground:.
-    }
-
-    func application(_ app: UIApplication, open url: URL, options: [UIApplication.OpenURLOptionsKey: Any] = [:]) -> Bool {
-        // Called when the app was launched with a url. Feel free to add additional processing here,
-        // but if you want the App API to support tracking app url opens, make sure to keep this call
-        return ApplicationDelegateProxy.shared.application(app, open: url, options: options)
-    }
-
-    func application(_ application: UIApplication, continue userActivity: NSUserActivity, restorationHandler: @escaping ([UIUserActivityRestoring]?) -> Void) -> Bool {
-        // Called when the app was launched with an activity, including Universal Links.
-        // Feel free to add additional processing here, but if you want the App API to support
-        // tracking app url opens, make sure to keep this call
-        return ApplicationDelegateProxy.shared.application(application, continue: userActivity, restorationHandler: restorationHandler)
     }
 
 }

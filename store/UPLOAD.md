@@ -99,7 +99,7 @@ Also do the keystore setup from `store/android/KEYSTORE.md` if you haven't alrea
 scripts/upload-testflight.sh
 ```
 
-**Xcode version.** Build with Xcode 27 or later (27.2 is what the release Mac has since 2026-11-28). From April 2027 App Store Connect refuses uploads that were not built with the iOS 27 SDK (Apple's ITMS-90725 notice). An app built with that SDK must use the UIKit scene lifecycle (a `UIApplicationSceneManifest` in `ios/App/App/Info.plist` plus a scene delegate); without it the app compiles but stops at launch with "UIScene life cycle is required for apps built with this SDK".
+**Xcode version.** Build with Xcode 27 or later (27.2 is what the release Mac has since 2026-11-28). From April 2027 App Store Connect refuses uploads that were not built with the iOS 27 SDK (Apple's ITMS-90725 notice). An app built with that SDK must use the UIKit scene lifecycle, which the shell does (`ios/App/App/SceneDelegate.swift` plus the `UIApplicationSceneManifest` in `ios/App/App/Info.plist`); without either the app compiles but stops at launch with "UIScene life cycle is required for apps built with this SDK".
 
 **Launch the build before uploading.** CI's `ios-build` job only compiles, on the runner's older Xcode, and never starts the app, so a launch-time failure like the one above passes CI. After any change to the iOS shell or an Xcode upgrade, run the app in a simulator or on a phone first.
 
