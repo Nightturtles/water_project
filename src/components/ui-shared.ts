@@ -884,7 +884,11 @@ export function injectNav(): void {
   authWrap.className = "nav-auth";
   linksWrap.appendChild(authWrap);
 
-  document.body.insertBefore(nav, document.body.firstChild);
+  // The page's HTML carries a brand-only placeholder strip for the native app
+  // (partials/native-chrome.html); take its place so nothing shifts.
+  const placeholder = document.querySelector(".site-nav--static");
+  if (placeholder) placeholder.replaceWith(nav);
+  else document.body.insertBefore(nav, document.body.firstChild);
 
   // Hamburger toggle behavior
   hamburger.addEventListener("click", function () {
@@ -1136,29 +1140,13 @@ function isNativeApp(): boolean {
   );
 }
 
-// Inline SVG path data for the bottom nav + More sheet. viewBox 0 0 24 24,
+// Inline SVG path data for the More sheet (the bar's own icons are in
+// partials/native-chrome.html). viewBox 0 0 24 24,
 // stroke="currentColor". Bar body paths tagged .cw-bn-fill get a tinted fill
 // when their tab is active (see style.css). Source: the design handoff
 // (prototype/cw-screen.jsx CwIcon); log-out/trash are standard 24px stroke
 // icons in the same visual language for the sheet's account actions.
 const BN_ICONS = {
-  droplet:
-    '<path class="cw-bn-fill" d="M12 2.6c0 0 6.6 6.9 6.6 11.4a6.6 6.6 0 0 1-13.2 0C5.4 9.5 12 2.6 12 2.6Z"/>',
-  beaker:
-    '<path class="cw-bn-fill" d="M10 3v5L5.4 18.2A1.4 1.4 0 0 0 6.7 20.3h10.6a1.4 1.4 0 0 0 1.3-2.1L14 8V3"/>' +
-    '<path d="M8.5 3h7"/><path d="M7.2 14.5h9.6"/>',
-  tuner:
-    '<path d="M7 4v16"/><path d="M12 4v16"/><path d="M17 4v16"/>' +
-    '<circle cx="7" cy="9" r="2.3" fill="var(--surface)"/>' +
-    '<circle cx="12" cy="15" r="2.3" fill="var(--surface)"/>' +
-    '<circle cx="17" cy="8" r="2.3" fill="var(--surface)"/>',
-  book:
-    '<path class="cw-bn-fill" d="M12 6.6C10.4 5.4 8.1 5.1 5.4 5.3a1 1 0 0 0-.9 1v11.2a1 1 0 0 0 1.1 1c2.4-.2 4.5.1 6.4 1.2 1.9-1.1 4-1.4 6.4-1.2a1 1 0 0 0 1.1-1V6.3a1 1 0 0 0-.9-1c-2.7-.2-5 .1-6.6 1.3Z"/>' +
-    '<path d="M12 6.6V20"/>',
-  more:
-    '<circle cx="5" cy="12" r="1.7" fill="currentColor" stroke="none"/>' +
-    '<circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/>' +
-    '<circle cx="19" cy="12" r="1.7" fill="currentColor" stroke="none"/>',
   sliders:
     '<path d="M3.5 7h17"/><path d="M3.5 12h17"/><path d="M3.5 17h17"/>' +
     '<circle cx="15.5" cy="7" r="2.4" fill="var(--surface)"/>' +
@@ -1280,64 +1268,30 @@ async function _buildSheetAccount(container: HTMLElement, currentPage: string): 
   }
 }
 
-// Native-only bottom tab bar + "More" bottom sheet. Mirrors injectNav()'s
-// imperative createElement style. Injected only inside the Capacitor shell
-// (gated by isNativeApp() in the DOMContentLoaded init); the web build keeps
-// the existing top nav untouched.
+// Native-only bottom tab bar + "More" bottom sheet. The bar itself is in the
+// page's HTML (partials/native-chrome.html, with the active tab marked at
+// build time) so it is there in the first frame of every page; this wires its
+// taps and builds the sheet. Called only inside the Capacitor shell (gated by
+// isNativeApp() in the DOMContentLoaded init).
 function injectBottomNav(): void {
+  const bar = document.querySelector<HTMLElement>("nav.bottom-nav");
+  if (!bar) return;
   const currentPage = window.location.pathname.split("/").pop() || "index.html";
-
-  const tabs: Array<{ href: string | null; label: string; icon: string }> = [
-    { href: "index.html", label: "Calculator", icon: BN_ICONS.droplet },
-    { href: "recipe.html", label: "Builder", icon: BN_ICONS.beaker },
-    { href: "taste.html", label: "Tuner", icon: BN_ICONS.tuner },
-    { href: "library.html", label: "Library", icon: BN_ICONS.book },
-    { href: null, label: "More", icon: BN_ICONS.more },
-  ];
-
-  // Pages that live behind the More sheet rather than a bar tab. On these the
-  // More tab carries the active treatment.
-  const SHEET_PAGES = ["minerals.html", "start.html", "login.html", "support.html"];
-  const moreActive = SHEET_PAGES.indexOf(currentPage) !== -1;
+  const moreBtn = bar.querySelector<HTMLButtonElement>("button.bottom-nav__tab");
+  // On pages that live behind the More sheet, the More tab carries the active
+  // treatment; it keeps it when the sheet closes.
+  const moreActive = !!moreBtn && moreBtn.classList.contains("active");
 
   let sheetOpen = false;
-  let moreBtn: HTMLButtonElement | null = null;
 
-  // --- Bottom bar ---
-  const bar = document.createElement("nav");
-  bar.className = "bottom-nav";
-  bar.setAttribute("aria-label", "Primary");
-
-  tabs.forEach((tab) => {
-    const isActive = tab.href ? currentPage === tab.href : moreActive;
-    const el: HTMLElement = tab.href
-      ? document.createElement("a")
-      : document.createElement("button");
-    el.className = "bottom-nav__tab" + (isActive ? " active" : "");
-    el.innerHTML =
-      '<span class="bottom-nav__pill">' +
-      _bnSvg(tab.icon) +
-      '</span><span class="bottom-nav__label">' +
-      tab.label +
-      "</span>";
-    if (tab.href) {
-      (el as HTMLAnchorElement).href = tab.href;
-      if (isActive) el.setAttribute("aria-current", "page");
-      el.addEventListener("click", (e) => {
-        if (sheetOpen) closeSheet();
-        // Same-page tap is a no-op (don't reload the page we're already on).
-        if (tab.href === currentPage) e.preventDefault();
-      });
-    } else {
-      const btn = el as HTMLButtonElement;
-      btn.type = "button";
-      btn.setAttribute("aria-haspopup", "dialog");
-      btn.setAttribute("aria-expanded", "false");
-      moreBtn = btn;
-      btn.addEventListener("click", () => (sheetOpen ? closeSheet() : openSheet()));
-    }
-    bar.appendChild(el);
+  bar.querySelectorAll<HTMLAnchorElement>("a.bottom-nav__tab").forEach((el) => {
+    el.addEventListener("click", (e) => {
+      if (sheetOpen) closeSheet();
+      // Same-page tap is a no-op (don't reload the page we're already on).
+      if (el.classList.contains("active")) e.preventDefault();
+    });
   });
+  if (moreBtn) moreBtn.addEventListener("click", () => (sheetOpen ? closeSheet() : openSheet()));
 
   // --- More sheet: scrim + panel ---
   const scrim = document.createElement("div");
@@ -1387,6 +1341,7 @@ function injectBottomNav(): void {
   accountWrap.className = "more-sheet__account";
   list.appendChild(accountWrap);
 
+  // Move the bar to the end of <body>, beside its sheet (tab order as before).
   document.body.appendChild(bar);
   document.body.appendChild(scrim);
   document.body.appendChild(sheet);
@@ -1780,14 +1735,16 @@ function injectAppStoreCallout(): void {
 // --- Run shared UI setup on load ---
 document.addEventListener("DOMContentLoaded", () => {
   injectNav();
-  // Native (Capacitor) only: add the bottom tab bar + More sheet, and flag the
-  // body so CSS slims the top nav to a brand-only strip. Web is unchanged.
+  // Native (Capacitor) only: wire the bottom tab bar + More sheet, and flag
+  // <html> so CSS shows the bar and slims the top nav to a brand-only strip.
+  // theme-init.js has normally set these classes already, before first paint;
+  // setting them here too covers a page where it could not. Web is unchanged.
   if (isNativeApp()) {
-    document.body.classList.add("is-capacitor");
+    document.documentElement.classList.add("is-capacitor");
     const platform = (
       window as { Capacitor?: { getPlatform?: () => string } }
     ).Capacitor?.getPlatform?.();
-    if (platform === "ios") document.body.classList.add("platform-ios");
+    if (platform === "ios") document.documentElement.classList.add("platform-ios");
     injectBottomNav();
   }
   applyMineralDisplayMode();
