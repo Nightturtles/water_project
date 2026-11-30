@@ -34,7 +34,7 @@ import {
   TRANSIENT_KEYS_PREFIX,
 } from "./storage-keys";
 import { errorWithCause, reportError } from "./report";
-import { whenPageActivated } from "./page-activation";
+import { pageIsWaitingToBeShown, whenPageActivated } from "./page-activation";
 import { showMergeDialog, summarizeMerge } from "./merge-dialog";
 import type { MergeItem, MergeSummary } from "./merge-dialog";
 
@@ -189,14 +189,21 @@ export function scheduleSyncToCloud(): void {
   dispatchSaveStatus("saving");
   clearTimeout(syncTimer);
   syncTimer = setTimeout(function () {
-    pushAllToCloud()
-      .then(function () {
-        dispatchSaveStatus("saved");
-      })
-      .catch(function (err) {
-        reportError("sync.push", err);
-        dispatchSaveStatus("error", err);
-      });
+    const push = function (): void {
+      pushAllToCloud()
+        .then(function () {
+          dispatchSaveStatus("saved");
+        })
+        .catch(function (err) {
+          reportError("sync.push", err);
+          dispatchSaveStatus("error", err);
+        });
+    };
+    // Pages save while they load (the Tuner stores the recipe it opens on).
+    // One loaded ahead of time (page-activation.ts) holds that push until it
+    // is shown; any other page pushes now, as before.
+    if (pageIsWaitingToBeShown()) void whenPageActivated().then(push);
+    else push();
   }, SYNC_DEBOUNCE_MS);
 }
 

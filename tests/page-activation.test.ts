@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { whenPageActivated } from "../src/lib/page-activation";
+import { pageIsWaitingToBeShown, whenPageActivated } from "../src/lib/page-activation";
 
 function fakeDoc(prerendering: boolean | undefined) {
   const listeners: Array<() => void> = [];
@@ -16,6 +16,12 @@ describe("whenPageActivated", () => {
   it("resolves at once on an ordinary load, and where the browser has no prerendering", async () => {
     await whenPageActivated(fakeDoc(false).doc);
     await whenPageActivated(fakeDoc(undefined).doc);
+  });
+
+  it("says whether a page is still waiting to be shown", () => {
+    expect(pageIsWaitingToBeShown(fakeDoc(true).doc)).toBe(true);
+    expect(pageIsWaitingToBeShown(fakeDoc(false).doc)).toBe(false);
+    expect(pageIsWaitingToBeShown(fakeDoc(undefined).doc)).toBe(false);
   });
 
   it("waits for the page to be shown when it was loaded ahead of time", async () => {
