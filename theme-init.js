@@ -14,6 +14,23 @@
       : theme;
   document.documentElement.setAttribute("data-theme", resolved);
 
+  // Android app: a tab's page is loaded ahead of time while the finger is on
+  // the tab (speculation rules in ui-shared.ts). If the finger slides off, that
+  // page waits, already filled in from what was saved at the time, and a later
+  // tap on the same tab would show it. One that has waited is loaded again.
+  try {
+    if (/** @type {any} */ (document).prerendering) {
+      const loadedAt = Date.now();
+      document.addEventListener(
+        "prerenderingchange",
+        function () {
+          if (Date.now() - loadedAt > 2000) location.reload();
+        },
+        { once: true },
+      );
+    }
+  } catch (e) {}
+
   // Native app only: flag <html> before first paint so the bottom bar and
   // brand strip that are in the page's HTML (partials/native-chrome.html) show
   // in the very first frame. Capacitor defines window.Capacitor before any

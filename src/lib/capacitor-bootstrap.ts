@@ -34,6 +34,7 @@ import {
   verifiedCallbackTokens,
 } from "./supabase-client";
 import { analyticsAllowed, deviceStorage, screenNameFor } from "./usage-analytics";
+import { whenPageActivated } from "./page-activation";
 
 // Public privacy-policy URL, registered with both app stores. Hard-coded
 // rather than derived from window.location.origin because on native the
@@ -212,7 +213,11 @@ function initNativeAnalytics(): void {
   const analytics = nativeAnalytics();
   analytics.setEnabled({ enabled }).catch(() => {});
   if (!enabled) return;
-  analytics.setCurrentScreen({ screenName: screenNameFor(location.pathname) }).catch(() => {});
+  // A page loaded ahead of time (page-activation.ts) counts as a screen view
+  // only once it is shown.
+  void whenPageActivated().then(() => {
+    analytics.setCurrentScreen({ screenName: screenNameFor(location.pathname) }).catch(() => {});
+  });
 }
 
 // Intercept clicks on the in-app "Privacy policy" link and open it in

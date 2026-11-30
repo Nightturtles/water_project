@@ -93,4 +93,60 @@ test.describe("native app chrome is in the first frame", () => {
     await expect(page.locator("nav.bottom-nav")).toBeVisible();
     await expect(page.locator(".site-nav--static")).toBeHidden();
   });
+
+  test("a tapped tab takes the highlight on the page being left", async ({ context, page }) => {
+    await forceNative(context, "android");
+    await page.goto("/recipe.html");
+    const bar = page.locator("nav.bottom-nav");
+    await expect(bar.locator(".bottom-nav__tab.active")).toHaveText("Builder");
+
+    // Record the bar as this page leaves: that is the last frame the user sees
+    // of it, and the one the page transition captures.
+    await page.evaluate(() => {
+      window.addEventListener("pagehide", () => {
+        const tabs = document.querySelectorAll("nav.bottom-nav .bottom-nav__tab.active");
+        const pill = tabs[0] && tabs[0].querySelector(".bottom-nav__pill");
+        sessionStorage.setItem(
+          "cw_test_leaving_bar",
+          JSON.stringify({
+            active: Array.from(tabs).map((t) => (t.textContent || "").trim()),
+            pillTransition: pill ? getComputedStyle(pill).transitionDuration : null,
+          }),
+        );
+      });
+    });
+    await bar.locator("a.bottom-nav__tab", { hasText: "Tuner" }).click();
+
+    await page.waitForURL("**/taste.html");
+    const leaving = await page.evaluate(() =>
+      JSON.parse(sessionStorage.getItem("cw_test_leaving_bar") || "null"),
+    );
+    // No fade on the move (0s), or the capture would catch the pill half faded.
+    expect(leaving).toEqual({ active: ["Tuner"], pillTransition: "0s" });
+    await expect(page.locator("nav.bottom-nav .bottom-nav__tab.active")).toHaveText("Tuner");
+  });
+
+  test("only the android app asks for a tab's page to be loaded on touch down", async ({
+    browser,
+  }) => {
+    for (const platform of ["android", "ios"] as const) {
+      const context = await browser.newContext();
+      await forceNative(context, platform);
+      const page = await context.newPage();
+      await page.goto("/recipe.html");
+      await expect(page.locator("nav.bottom-nav")).toBeVisible();
+      const rules = page.locator('script[type="speculationrules"]');
+      if (platform === "android") {
+        await expect(rules).toHaveCount(1);
+        expect(JSON.parse((await rules.textContent()) || "{}")).toEqual({
+          prerender: [
+            { where: { selector_matches: "a.bottom-nav__tab" }, eagerness: "conservative" },
+          ],
+        });
+      } else {
+        await expect(rules).toHaveCount(0);
+      }
+      await context.close();
+    }
+  });
 });
