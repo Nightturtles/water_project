@@ -11,6 +11,7 @@
 // openLoginModal) are still consumed via window/global lexical lookup.
 
 import { MINERAL_DB, ION_LABELS } from "../lib/constants";
+import { APP_STORE_URL, PLAY_STORE_URL, PLAY_STORE_LIVE, detectPlatform } from "../lib/store-links";
 import type { IonName, IonMap } from "../lib/constants";
 import { calculateMetrics } from "../lib/metrics";
 import {
@@ -1690,12 +1691,11 @@ function showAccountDeletedFlashIfPending(): void {
 // app itself (isNativeApp() short-circuits): someone already in the app has
 // nothing to download. Permanent, not dismissible — the footer is already
 // low-emphasis, so there is nothing in the way to dismiss.
-const APP_STORE_URL = "https://apps.apple.com/app/id6777549437";
-const PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=com.cafelytic.app";
-// Google Play listing is not live yet. Flip to true (and paste the official
-// badge into GOOGLE_BADGE_SVG below) when it is — that turns on the Play badge
-// and the per-platform targeting in injectAppStoreCallout().
-const PLAY_STORE_LIVE: boolean = false;
+// The store addresses and the PLAY_STORE_LIVE switch live in
+// src/lib/store-links.ts, shared with the /get campaign link. Google Play is
+// not live yet: flipping the switch there (and pasting the official badge into
+// GOOGLE_BADGE_SVG below) turns on the Play badge and the per-platform
+// targeting in injectAppStoreCallout().
 
 // Official, unmodified store badge artwork. Each constant carries BOTH the
 // light-surface and dark-surface variant; the CSS in style.css shows the right
@@ -1721,11 +1721,12 @@ type StoreTarget = "ios" | "android" | "both";
 // on the web we read the userAgent. Only consulted once both stores are live;
 // while Google Play is dark we show the Apple badge everywhere instead.
 function detectWebStore(): StoreTarget {
-  const ua = navigator.userAgent || "";
-  const iPadOSDesktop = navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1;
-  if (/iPad|iPhone|iPod/.test(ua) || iPadOSDesktop) return "ios";
-  if (/Android/.test(ua)) return "android";
-  return "both";
+  const platform = detectPlatform(
+    navigator.userAgent || "",
+    navigator.platform || "",
+    navigator.maxTouchPoints || 0,
+  );
+  return platform === "other" ? "both" : platform;
 }
 
 function buildStoreBadge(store: "ios" | "android"): HTMLAnchorElement {

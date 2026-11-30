@@ -1,4 +1,4 @@
-// Sanity-check `dist/` after `vite build`. Asserts the eleven HTML entry
+// Sanity-check `dist/` after `vite build`. Asserts the twelve HTML entry
 // points, the root-level classic-script .js sources, the brand SVGs, the
 // CNAME, and exactly one hashed style*.css are present. Logs PASS / FAIL
 // plus sorted lists of missing and unexpected paths.
@@ -24,6 +24,7 @@ const htmlEntries = [
   "privacy/index.html",
   // OAuth consent page for AI apps (MCP server); served at /oauth/consent.
   "oauth/consent.html",
+  "get.html",
 ];
 
 // Globs we never want shipped: build/tooling/test files. Mirrors the

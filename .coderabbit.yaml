@@ -42,14 +42,17 @@ reviews:
         permanent, not leftover migration debt.
     - path: "**/*.html"
       instructions: |
-        Eleven HTML files are independent Vite entry points (index, recipe, taste,
+        Twelve HTML files are independent Vite entry points (index, recipe, taste,
         library, login, minerals, start, reset-password, support,
-        privacy/index, oauth/consent). Head structure is shared via partials
+        privacy/index, oauth/consent, get). Head structure is shared via partials
         injected at build time; flag drift between pages (e.g. analytics or
         Sentry snippets, or the /src/lib/legacy-globals.ts module entry,
-        present in some but not all). oauth/consent is the one intended
-        exception: it loads its own entry, src/components/oauth-consent.ts,
-        and not legacy-globals.ts.
+        present in some but not all). Two intended exceptions: oauth/consent
+        loads its own entry, src/components/oauth-consent.ts, and not
+        legacy-globals.ts; get (the campaign redirect at cafelytic.com/get)
+        loads only src/components/get-redirect.ts, with inline styles and no
+        style.css, theme-init.js, Sentry or analytics, so nothing delays the
+        redirect.
     - path: "**/*.{js,mjs,cjs,ts,mts,cts,tsx,html,css,sql,sh,swift,gradle}"
       instructions: |
         Docs in this repo restate code facts: file paths, the classic-JS to
