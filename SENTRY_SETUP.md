@@ -27,7 +27,7 @@ https://c99c13e5b1291bc31a11c864a400daca@o4511243157700608.ingest.us.sentry.io/4
 Sentry is initialized once in `src/lib/sentry-init.ts`, which is imported
 near the top of `src/lib/legacy-globals.ts` (after only `polyfills`, which the
 SDK needs on old WebViews, and the side-effect-free `constants` module) — the `<script type="module">` entry every HTML page
-loads except `oauth/consent.html`, whose own entry
+loads except `get.html` (the campaign redirect, which runs no Sentry) and `oauth/consent.html`, whose own entry
 (`src/components/oauth-consent.ts`) imports `sentry-init` directly. There is
 no per-page Sentry snippet to mirror; a new entry point that includes
 `legacy-globals.ts` gets Sentry automatically, and one that does not must

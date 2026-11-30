@@ -61,6 +61,11 @@ const htmlEntries = [
   // cafelytic.com/oauth/consent with no trailing-slash redirect: Supabase
   // Auth sends users to exactly Site URL + /oauth/consent?authorization_id=...
   "oauth/consent.html",
+  // Campaign link for ads and posts: cafelytic.com/get sends a visitor to the
+  // App Store, Google Play or the website for their device. Flat file for the
+  // same reason as oauth/consent.html: served at /get with no redirect, so
+  // the query string (the campaign) survives.
+  "get.html",
 ] as const;
 
 export default defineConfig({
