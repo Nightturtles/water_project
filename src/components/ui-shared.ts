@@ -1284,12 +1284,58 @@ function injectBottomNav(): void {
 
   let sheetOpen = false;
 
+  // The tab each page is built with, so a page restored from the back/forward
+  // cache can drop the highlight a tap moved (see showTapped).
+  const builtActive = bar.querySelector<HTMLElement>(".bottom-nav__tab.active");
+
+  // Move the highlight to the tapped tab at once. The next page takes a moment
+  // to load and this page stays on screen, unchanged, until it is ready; with
+  // nothing moving, the tap reads as ignored. The move skips the pill's fade
+  // (bottom-nav--instant) because the page transition captures this page a few
+  // frames later and would freeze the pill half faded.
+  function showTapped(tab: HTMLElement): void {
+    bar!.classList.add("bottom-nav--instant");
+    bar!.querySelectorAll(".bottom-nav__tab.active").forEach((t) => t.classList.remove("active"));
+    tab.classList.add("active");
+  }
+
   bar.querySelectorAll<HTMLAnchorElement>("a.bottom-nav__tab").forEach((el) => {
     el.addEventListener("click", (e) => {
       if (sheetOpen) closeSheet();
       // Same-page tap is a no-op (don't reload the page we're already on).
-      if (el.classList.contains("active")) e.preventDefault();
+      if (el.classList.contains("active")) {
+        e.preventDefault();
+        return;
+      }
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey) return;
+      showTapped(el);
     });
+  });
+  // Android app: start loading a tab's page while the finger is still on the
+  // tab ("conservative" speculation rules act on touch down), so it is further
+  // along when the tap completes. A page takes about a quarter of a second to
+  // load on a slow phone and the press was another 100 ms in front of it.
+  // Sliding off the tab still cancels the tap; theme-init.js reloads a page
+  // that was loaded this way and then left waiting. The WebView ignores the
+  // rules unless MainActivity.java has switched speculative loading on. iOS
+  // loads faster and its WKWebView has no such switch.
+  const platform = (
+    window as { Capacitor?: { getPlatform?: () => string } }
+  ).Capacitor?.getPlatform?.();
+  if (platform === "android") {
+    const rules = document.createElement("script");
+    rules.type = "speculationrules";
+    rules.textContent = JSON.stringify({
+      prerender: [{ where: { selector_matches: "a.bottom-nav__tab" }, eagerness: "conservative" }],
+    });
+    document.head.appendChild(rules);
+  }
+
+  window.addEventListener("pageshow", (e) => {
+    if (!e.persisted) return;
+    bar.querySelectorAll(".bottom-nav__tab.active").forEach((t) => t.classList.remove("active"));
+    if (builtActive) builtActive.classList.add("active");
+    bar.classList.remove("bottom-nav--instant");
   });
   if (moreBtn) moreBtn.addEventListener("click", () => (sheetOpen ? closeSheet() : openSheet()));
 

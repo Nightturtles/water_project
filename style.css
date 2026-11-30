@@ -5315,6 +5315,11 @@ html.is-capacitor .bottom-nav {
   background: transparent;
   transition: background 0.18s ease;
 }
+/* Set when a tap moves the highlight (showTapped in ui-shared.ts): the move
+   must be whole in the next frame, since the page transition captures it. */
+.bottom-nav--instant .bottom-nav__pill {
+  transition: none;
+}
 .bottom-nav__tab svg {
   width: 25px;
   height: 25px;
