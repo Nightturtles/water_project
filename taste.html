@@ -523,7 +523,8 @@
       if (deleteKey) {
         if (!isTasteEditMode) return;
         e.stopPropagation();
-        showConfirm("Are you sure you want to delete this profile?", () => {
+        const deleteLabel = getAllTargetPresets()[deleteKey]?.label || deleteKey;
+        showConfirm("Delete \u201c" + deleteLabel + "\u201d?", () => {
           deleteCustomTargetProfile(deleteKey);
           const fallback = findFallbackPreset(getTargetPresetsForBrewMethod(activeBrewMethod));
           renderTastePresets(fallback);
@@ -608,7 +609,10 @@
         }
       });
       ION_FIELDS.forEach(ion => {
-        adjusted[ion] = Math.max(0, Math.round(adjusted[ion]));
+        // An ion the sliders leave alone keeps its exact value: rounding it
+        // would show a change nobody made. (Saving rounds every ion.)
+        if (Math.abs(adjusted[ion] - base[ion]) < 1e-9) adjusted[ion] = base[ion];
+        else adjusted[ion] = Math.max(0, Math.round(adjusted[ion]));
       });
       return adjusted;
     }
@@ -638,8 +642,8 @@
       const adjusted = getAdjustedProfile();
 
       ION_FIELDS.forEach(ion => {
-        document.getElementById("res-" + ion).textContent = adjusted[ion];
-        setDeltaText(document.getElementById("delta-" + ion), adjusted[ion] - Math.round(base[ion]), {
+        document.getElementById("res-" + ion).textContent = Math.round(adjusted[ion]);
+        setDeltaText(document.getElementById("delta-" + ion), Math.round(adjusted[ion]) - Math.round(base[ion]), {
           metricName: ion.charAt(0).toUpperCase() + ion.slice(1),
           unit: "mg/L",
           baselineLabel: "current water profile"

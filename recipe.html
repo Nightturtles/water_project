@@ -1086,11 +1086,14 @@
                 : labels.slice(0, -1).join(", ") + ", and " + labels[labels.length - 1];
           const noun = labels.length === 1 ? "Recipe Concentrate" : "Recipe Concentrates";
           mineralInputsHintEl.textContent =
-            "Enter total grams of " +
+            "Enter how much " +
             labelText +
             " " +
             noun +
-            " dispensed for the volume above. Default is each one's prescribed dose. " +
+            " to add for the volume above. " +
+            (labels.length === 1
+              ? "It starts at the prescribed dose. "
+              : "Each starts at its prescribed dose. ") +
             "Use the supplement panel below to layer in extra minerals or Mineral Concentrates.";
         }
       } else {

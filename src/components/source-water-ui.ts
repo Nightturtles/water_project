@@ -390,7 +390,8 @@ function initSourceWaterSection(options?: InitSourceWaterOptions): SourceWaterSe
     if (deleteKey) {
       if (!isSourceEditMode) return;
       e.stopPropagation();
-      showConfirm("Are you sure you want to delete this profile?", function () {
+      const deleteLabel = getAllPresets()[deleteKey]?.label || deleteKey;
+      showConfirm("Delete \u201c" + deleteLabel + "\u201d?", function () {
         if (SOURCE_PRESETS[deleteKey]) {
           addDeletedPreset(deleteKey);
         }

@@ -126,11 +126,12 @@ export function buildSlimRecipeCard(recipe: SlimRecipe, opts: SlimRecipeCardOpti
   card.appendChild(el("div", "rx-slim-meta", formatMethodRoast(recipe)));
 
   if (opts.deletable) {
+    card.classList.add("rx-slim-card--deletable");
     const del = el("span", "preset-delete", "×");
     del.dataset.delete = opts.slug;
     del.setAttribute("role", "button");
     del.setAttribute("tabindex", "0");
-    del.setAttribute("aria-label", "Delete profile");
+    del.setAttribute("aria-label", "Delete " + (recipe.label || "profile"));
     // Keyboard parity: Enter/Space on the focused badge fires the same delegated
     // delete handler the click path uses (it reads data-delete). stopPropagation
     // keeps the key event from also reaching the card-level keydown (select).

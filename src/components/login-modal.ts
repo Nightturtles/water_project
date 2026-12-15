@@ -258,9 +258,18 @@ function bindModalHandlers(root: HTMLElement): void {
   root.addEventListener("click", function (e) {
     if (e.target === root) closeModal();
   });
-  document.addEventListener("keydown", function (e) {
-    if (e.key === "Escape" && root.style.display !== "none") closeModal();
-  });
+  // This modal opens on top of the editors (from a locked Save), so it takes
+  // Escape before their handlers do, as showConfirm does. Otherwise the editor
+  // under it would close too, and lose what was typed.
+  window.addEventListener(
+    "keydown",
+    function (e) {
+      if (e.key !== "Escape" || root.style.display === "none") return;
+      e.stopImmediatePropagation();
+      closeModal();
+    },
+    true,
+  );
 
   // Expose a helper so openLoginModal can update the heading per "reason".
   (root as any)._setHeading = function (reasonOrText?: string) {

@@ -1903,12 +1903,17 @@ select:focus {
 
 /* Delete button on custom preset buttons */
 .preset-delete {
+  /* The whole right end of the button is the tap target, not just the glyph. */
   position: absolute;
-  right: 0.5rem;
-  top: 50%;
-  transform: translateY(-50%);
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   margin-left: 0;
-  font-size: 1rem;
+  font-size: 1.25rem;
   line-height: 1;
   color: var(--gray-500);
   cursor: pointer;
@@ -2804,8 +2809,8 @@ footer {
   }
 
   .input-with-unit select {
-    width: 92px;
-    flex: 0 0 92px;
+    width: 112px;
+    flex: 0 0 112px;
   }
 
   .save-bar {
@@ -3053,8 +3058,8 @@ footer {
   }
 
   .input-with-unit select {
-    width: 84px;
-    flex-basis: 84px;
+    width: 108px;
+    flex-basis: 108px;
   }
 
   .result-cell,
@@ -4202,11 +4207,15 @@ footer {
   text-transform: lowercase;
 }
 
-/* Edit-mode delete badge reuses .preset-delete, which is vertically centered
-   for the old pill buttons; pin it to the top-right on the taller card. */
+/* Edit-mode delete badge reuses .preset-delete, which fills the right end of
+   a pill button; on the taller card keep it to the top-right corner, and end
+   the title before it. */
 .rx-slim-card .preset-delete {
-  top: 0.5rem;
-  transform: none;
+  bottom: auto;
+  height: 40px;
+}
+.rx-slim-card--deletable .rx-slim-card-header {
+  padding-right: 1.75rem;
 }
 
 /* "+ Custom" / "+ From Library" action tiles: dashed, fill the grid cell. */
@@ -5231,6 +5240,13 @@ body.modal-scroll-lock {
 html.is-capacitor .nav-links,
 html.is-capacitor .nav-hamburger {
   display: none;
+}
+/* The brand is then the strip's only content, so it must take up space: on wide
+   screens (a phone on its side, a tablet) it is absolutely positioned, which
+   left the strip with no height and cut the logo off. */
+html.is-capacitor .nav-brand {
+  position: static;
+  margin-right: auto;
 }
 /* Clear the fixed bottom bar so page content isn't hidden behind it. The
    clearance lives on the footer (every page has one directly after main),

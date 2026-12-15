@@ -94,6 +94,52 @@ test.describe("native app chrome is in the first frame", () => {
     await expect(page.locator(".site-nav--static")).toBeHidden();
   });
 
+  test("android: the brand strip keeps its height on a phone turned on its side", async ({
+    context,
+    page,
+  }) => {
+    await forceNative(context, "android");
+    await page.setViewportSize({ width: 914, height: 411 });
+    await page.goto("/login.html");
+    const strip = (await page.locator("nav.site-nav").boundingBox())!;
+    const logo = (await page.locator("nav.site-nav .nav-brand svg").boundingBox())!;
+    expect(logo.y).toBeGreaterThanOrEqual(strip.y);
+    expect(logo.y + logo.height).toBeLessThanOrEqual(strip.y + strip.height);
+  });
+
+  // The App plugin fires "backbutton" on the document for each press of
+  // Android's Back once the app listens for it (initBackButton in
+  // src/lib/capacitor-bootstrap.ts).
+  test("android: Back closes what is open before it leaves the page", async ({ context, page }) => {
+    await forceNative(context, "android");
+    const back = () => page.evaluate(() => document.dispatchEvent(new Event("backbutton")));
+    await page.goto("/taste.html");
+    await page.goto("/index.html");
+
+    await page.locator("nav.bottom-nav button.bottom-nav__tab").click();
+    await expect(page.locator(".more-sheet")).toBeVisible();
+    await back();
+    await expect(page.locator(".more-sheet")).toBeHidden();
+    await expect(page).toHaveURL(/index\.html/);
+
+    await page.locator("#edit-minerals-btn").click();
+    const dialog = page.getByRole("dialog", { name: "Available Minerals & Concentrates" });
+    await expect(dialog).toBeVisible();
+    // The sign-in modal opens on top of this one: Back closes only that.
+    await page.evaluate(() => window.openLoginModal!({ reason: "save" }));
+    const email = page.locator("#login-modal-email");
+    await expect(email).toBeVisible();
+    await back();
+    await expect(email).toBeHidden();
+    await expect(dialog).toBeVisible();
+    await back();
+    await expect(dialog).toBeHidden();
+    await expect(page).toHaveURL(/index\.html/);
+
+    await back();
+    await page.waitForURL("**/taste.html");
+  });
+
   test("a tapped tab takes the highlight on the page being left", async ({ context, page }) => {
     await forceNative(context, "android");
     await page.goto("/recipe.html");
