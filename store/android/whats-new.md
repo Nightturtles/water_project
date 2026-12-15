@@ -2,4 +2,4 @@
 <!-- Shown on the listing page and in the user's My apps and games view -->
 <!-- after they install an update. -->
 
-v1.3.1: The top brand strip no longer sits under the status bar. The status bar and navigation bar icons now follow the app's theme instead of the device's. The launch screen shows a sharp Ca tile. The app now counts opens and page views to show which features get used; the counts aren't tied to your account and aren't used for advertising. A new Share usage data switch in Settings turns this off. Bug reports and feedback: info@cafelytic.com.
+v1.3.2: Fixes the Calculator showing a baking soda dose left over from the previous recipe. The Back button now closes an open window or menu before leaving the page. Typing in a number field replaces the 0. Delete prompts name the item, and delete buttons are easier to tap. Taste Tuner no longer shows a change before you move a slider. The header is no longer cut off in landscape. Bug reports and feedback: info@cafelytic.com.
