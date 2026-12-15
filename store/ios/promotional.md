@@ -2,4 +2,4 @@
 <!-- Shown above the description on the listing page. Can be updated without -->
 <!-- a new app review, unlike the description itself. -->
 
-v1.3.1: The status bar icons now follow the app's theme, and Settings has a new Share usage data switch that controls the app's usage counts.
+v1.3.2: Fixes a baking soda dose left over from the previous recipe, makes typing amounts easier, and names what you are about to delete.
