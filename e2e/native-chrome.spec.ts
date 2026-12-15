@@ -125,6 +125,13 @@ test.describe("native app chrome is in the first frame", () => {
     await page.locator("#edit-minerals-btn").click();
     const dialog = page.getByRole("dialog", { name: "Available Minerals & Concentrates" });
     await expect(dialog).toBeVisible();
+    // The sign-in modal opens on top of this one: Back closes only that.
+    await page.evaluate(() => window.openLoginModal!({ reason: "save" }));
+    const email = page.locator("#login-modal-email");
+    await expect(email).toBeVisible();
+    await back();
+    await expect(email).toBeHidden();
+    await expect(dialog).toBeVisible();
     await back();
     await expect(dialog).toBeHidden();
     await expect(page).toHaveURL(/index\.html/);

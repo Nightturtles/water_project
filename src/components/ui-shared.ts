@@ -47,6 +47,9 @@ document.addEventListener("focusin", (e) => {
   const el = e.target as HTMLInputElement;
   justFocusedNumber = el.tagName === "INPUT" && el.type === "number" ? el : null;
 });
+document.addEventListener("input", () => {
+  justFocusedNumber = null;
+});
 document.addEventListener("click", (e) => {
   const el = justFocusedNumber;
   justFocusedNumber = null;

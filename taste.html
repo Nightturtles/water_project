@@ -610,7 +610,7 @@
       });
       ION_FIELDS.forEach(ion => {
         // An ion the sliders leave alone keeps its exact value: rounding it
-        // would show (and save) a change nobody made.
+        // would show a change nobody made. (Saving rounds every ion.)
         if (Math.abs(adjusted[ion] - base[ion]) < 1e-9) adjusted[ion] = base[ion];
         else adjusted[ion] = Math.max(0, Math.round(adjusted[ion]));
       });
