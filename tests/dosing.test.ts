@@ -124,7 +124,10 @@ test("a source water already past the target doses nothing for that ion and says
     volumeL: 1,
     kit: powders(STARTER_MINERALS),
   });
-  expect(r.mineralGrams).toEqual({ "calcium-chloride": 0, "epsom-salt": 0 });
+  // Every source gets a 0: the Calculator's rows only change for the keys here,
+  // so a missing one kept showing the previous recipe's dose.
+  expect(r.mineralGrams).toEqual({ "calcium-chloride": 0, "epsom-salt": 0, "baking-soda": 0 });
+  expect(r.shown.mineralGrams["baking-soda"]).toBe(0);
   expect(r.warnings).toHaveLength(3);
   expect(r.warnings.join(" ")).toMatch(/Calcium.*Magnesium.*Alkalinity/);
   expect(r.finalIons).toEqual(HARD_TAP);

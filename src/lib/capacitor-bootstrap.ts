@@ -35,6 +35,7 @@ import {
 } from "./supabase-client";
 import { analyticsAllowed, deviceStorage, screenNameFor } from "./usage-analytics";
 import { whenPageActivated } from "./page-activation";
+import { closeTopOverlay } from "./overlays";
 
 // Public privacy-policy URL, registered with both app stores. Hard-coded
 // rather than derived from window.location.origin because on native the
@@ -66,6 +67,22 @@ function bootstrap(): void {
   initNativeAnalytics();
   registerDeepLinkListener();
   bindPrivacyLinkInterceptor();
+  if (Capacitor.getPlatform() === "android") initBackButton();
+}
+
+// Android's Back closes an open dialog or the More sheet first, and goes back a
+// page only when nothing is open. Having a "backButton" listener is what turns
+// off the App plugin's default (always go back a page). The plugin then also
+// fires "backbutton" on the document, which is where the work is done because
+// that event always reaches the page on screen. A page loaded ahead of time
+// registers once it is shown: the bridge drops all listeners on a page change.
+function initBackButton(): void {
+  document.addEventListener("backbutton", () => {
+    if (!closeTopOverlay()) history.back();
+  });
+  void whenPageActivated().then(() => {
+    App.addListener("backButton", () => {}).catch(() => {});
+  });
 }
 
 // The system bar icons must follow the app's resolved theme (data-theme on

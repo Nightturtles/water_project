@@ -1,7 +1,7 @@
 // GENERATED FILE - do not edit. Source: src/lib/mcp-core.ts
 // Regenerate with: npm run mcp:build
-// source-hash: e27756742019f11a9b0d254c55fe4318f416a9c0472c2750489f33f269178135
-// body-hash: 5c4a739234b504851c689fa3417146ad9f849c4782a81b28dc01c61bf39ccbd8
+// source-hash: e10dbc7cb3916ca37c970de4b9c88afad700f47170644303b2992c3d24d486ba
+// body-hash: 66cf06ad5f55ac30e95a9d1dc2f095e98b7e6727abff8ae92710dc9cfc74cd9c
 // deno-lint-ignore-file
 // deno-fmt-ignore-file
 // src/lib/constants.ts
@@ -3084,6 +3084,9 @@ function computeDoses(input) {
 		if (resultValues[id] == null) resultValues[id] = 0;
 	});
 	caSourceIds.forEach((id) => {
+		if (resultValues[id] == null) resultValues[id] = 0;
+	});
+	alkalinitySources$1.forEach((id) => {
 		if (resultValues[id] == null) resultValues[id] = 0;
 	});
 	const mineralGrams = { ...resultValues };

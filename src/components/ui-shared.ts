@@ -10,7 +10,7 @@
 // library-data's invalidatePublicRecipesCache, and login-modal.ts's
 // openLoginModal) are still consumed via window/global lexical lookup.
 
-import { MINERAL_DB, ION_LABELS } from "../lib/constants";
+import { MINERAL_DB, ION_LABELS, SOURCE_PRESETS } from "../lib/constants";
 import type { IonName, IonMap } from "../lib/constants";
 import { calculateMetrics } from "../lib/metrics";
 import {
@@ -36,6 +36,22 @@ import {
 export function readNonNegative(el: HTMLInputElement): number {
   return Math.max(0, parseFloat(el.value) || 0);
 }
+
+// --- Typing into a number field that shows 0 ---
+// A tap puts the caret beside the 0, so typing 5 gave 50 or 05. Select the 0 on
+// the tap that focuses the field, so typing replaces it. It is done on click,
+// not on focus: the browser places the caret after focus and would undo it.
+// Other values are left alone, so a tap can still edit one digit.
+let justFocusedNumber: HTMLInputElement | null = null;
+document.addEventListener("focusin", (e) => {
+  const el = e.target as HTMLInputElement;
+  justFocusedNumber = el.tagName === "INPUT" && el.type === "number" ? el : null;
+});
+document.addEventListener("click", (e) => {
+  const el = justFocusedNumber;
+  justFocusedNumber = null;
+  if (el && e.target === el && el.value !== "" && Number(el.value) === 0) el.select();
+});
 
 // --- Visible ion fields based on display mode ---
 export function getVisibleIonFields(): IonName[] {
@@ -1495,7 +1511,12 @@ function _wireNavGroupBehavior(wrap: HTMLElement, trigger: HTMLElement, menu: HT
 export function updateRestoreSourceBar(): void {
   const el = document.getElementById("restore-source-bar");
   if (!el) return;
-  el.style.display = loadDeletedPresets().length > 0 ? "flex" : "none";
+  // The list also holds deleted custom waters (so they don't come back from the
+  // cloud). "Restore defaults" can't bring those back, so they don't count here.
+  const builtInDeleted = loadDeletedPresets().some(
+    (key) => key !== "custom" && Object.prototype.hasOwnProperty.call(SOURCE_PRESETS, key),
+  );
+  el.style.display = builtInDeleted ? "flex" : "none";
 }
 
 export function findFallbackPreset(allPresets: Record<string, unknown>): string {

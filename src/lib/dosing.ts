@@ -473,8 +473,9 @@ export function computeDoses(input: DosingInput): DosingResult {
     }
   }
 
-  // Total grams for the full volume; 0 for undosed Ca/Mg sources so the rows
-  // show which were used.
+  // Total grams for the full volume; 0 for every undosed source. The rows are
+  // updated from these keys, so a source left out would keep showing the dose
+  // of the previous recipe or starting water.
   const resultValues: Record<string, number> = {};
   for (const [id, gPerL] of Object.entries(bufferGramsPerL)) {
     resultValues[id] = gPerL * volumeL;
@@ -486,6 +487,9 @@ export function computeDoses(input: DosingInput): DosingResult {
     if (resultValues[id] == null) resultValues[id] = 0;
   });
   caSourceIds.forEach((id) => {
+    if (resultValues[id] == null) resultValues[id] = 0;
+  });
+  alkalinitySources.forEach((id) => {
     if (resultValues[id] == null) resultValues[id] = 0;
   });
 

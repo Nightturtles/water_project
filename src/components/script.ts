@@ -45,6 +45,7 @@ import {
   clearTargetDraftIons,
   deleteCustomTargetProfile,
   getActiveStockSpecs,
+  getAllTargetPresets,
   getEffectiveAlkalinitySources,
   getEffectiveCalciumSources,
   getEffectiveMagnesiumSources,
@@ -671,7 +672,8 @@ function main(): void {
     if (deleteKey) {
       if (!isTargetEditMode) return;
       e.stopPropagation();
-      showConfirm("Are you sure you want to delete this profile?", () => {
+      const deleteLabel = getAllTargetPresets()[deleteKey]?.label || deleteKey;
+      showConfirm("Delete \u201c" + deleteLabel + "\u201d?", () => {
         deleteCustomTargetProfile(deleteKey);
         renderProfileButtons();
         if (currentProfile === deleteKey) {
