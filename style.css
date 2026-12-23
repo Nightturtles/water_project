@@ -2001,6 +2001,11 @@ select:focus {
   font-size: 0.95rem;
 }
 
+/* Browser-default link blue is unreadable on the dark surface. */
+.confirm-dialog.android-test-invite a {
+  color: var(--blue-600);
+}
+
 .android-test-invite__steps li {
   margin-bottom: 0.5rem;
 }
