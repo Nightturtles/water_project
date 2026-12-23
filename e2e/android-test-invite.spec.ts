@@ -47,7 +47,29 @@ test.describe("Android test invitation", () => {
 
     await page.getByRole("button", { name: "Help test the Android app" }).click();
     await expect(dialog).toBeVisible();
+    // Tab stays inside the dialog: Close is the last stop, so Tab wraps to the
+    // first link and Shift+Tab comes back.
+    const close = dialog.getByRole("button", { name: "Close" });
+    await expect(close).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(dialog.getByRole("link", { name: "Join the testers group" })).toBeFocused();
+    await page.keyboard.press("Shift+Tab");
+    await expect(close).toBeFocused();
+
+    await close.click();
+    await expect(dialog).toBeHidden();
+  });
+
+  test("opened from the footer before the pop-up is due, it is not shown a second time", async ({
+    page,
+  }) => {
+    await page.goto("/taste.html");
+    await page.evaluate((k) => localStorage.setItem(k, "1"), FORCE);
+    await page.reload();
+    await page.getByRole("button", { name: "Help test the Android app" }).click();
+    const dialog = page.getByRole("dialog", { name: "Help test Cafelytic for Android" });
     await dialog.getByRole("button", { name: "Close" }).click();
+    await page.waitForTimeout(2000);
     await expect(dialog).toBeHidden();
   });
 });

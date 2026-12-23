@@ -26,11 +26,13 @@ function readFlag(key: string): boolean {
   }
 }
 
-function markSeen(): void {
+// False when the flag could not be saved (storage blocked or full).
+function markSeen(): boolean {
   try {
     localStorage.setItem(ANDROID_TEST_INVITE_SEEN_KEY, "1");
+    return true;
   } catch {
-    /* storage blocked; readFlag already treats that as seen */
+    return false;
   }
 }
 
@@ -127,7 +129,24 @@ export function showAndroidTestInvite(): void {
     previousFocus?.focus?.();
   }
   function onKey(e: KeyboardEvent): void {
-    if (e.key === "Escape") close();
+    if (e.key === "Escape") return close();
+    if (e.key !== "Tab") return;
+    // Keep Tab inside the dialog.
+    const stops = Array.from(dialog.querySelectorAll<HTMLElement>("a[href], button"));
+    const first = stops[0];
+    const last = stops[stops.length - 1];
+    if (!first || !last) return;
+    const at = document.activeElement;
+    if (!dialog.contains(at)) {
+      e.preventDefault();
+      first.focus();
+    } else if (e.shiftKey && at === first) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && at === last) {
+      e.preventDefault();
+      first.focus();
+    }
   }
   closeBtn.addEventListener("click", close);
   overlay.addEventListener("click", (e) => {
@@ -161,7 +180,11 @@ function init(): void {
     const busy = Array.from(document.querySelectorAll('[role="dialog"], .confirm-overlay')).some(
       (o) => o.getClientRects().length > 0 && getComputedStyle(o).visibility !== "hidden",
     );
-    if (!busy) showAndroidTestInvite();
+    // Opened from the footer link in the meantime: do not show it twice. And
+    // without a saved flag it would come back on every page, so skip it; the
+    // footer link still opens it.
+    if (busy || !shouldAutoShowInvite(readEnv()) || !markSeen()) return;
+    showAndroidTestInvite();
   }, SHOW_DELAY_MS);
 }
 
