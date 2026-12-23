@@ -65,5 +65,6 @@ import "../components/library-picker";
 import "../components/my-recipes-ui";
 import "../components/mineral-selector";
 import "../components/recipe-browser";
+import "../components/android-test-invite";
 
 Object.assign(window, constants, storage, sync, metrics, stockFormat);
