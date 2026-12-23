@@ -102,7 +102,7 @@ export function showAndroidTestInvite(): void {
   dialog.appendChild(
     el(
       "p",
-      "The Android app is in early testing on Google Play, and we are looking for testers. It's free and takes about a minute to join.",
+      "The Android app is in early testing on Google Play, and we're looking for testers. It's free and takes about a minute to join.",
     ),
   );
 
