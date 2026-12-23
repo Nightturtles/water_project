@@ -74,6 +74,16 @@ function el<K extends keyof HTMLElementTagNameMap>(
   return node;
 }
 
+// True when a dialog other than the invitation is on screen.
+function otherOverlayOpen(own: Element | null): boolean {
+  return Array.from(document.querySelectorAll('[role="dialog"], .confirm-overlay')).some(
+    (o) =>
+      !own?.contains(o) &&
+      o.getClientRects().length > 0 &&
+      getComputedStyle(o).visibility !== "hidden",
+  );
+}
+
 export function showAndroidTestInvite(): void {
   if (document.getElementById("android-test-invite")) return;
   markSeen();
@@ -130,7 +140,9 @@ export function showAndroidTestInvite(): void {
   }
   function onKey(e: KeyboardEvent): void {
     if (e.key === "Escape") return close();
-    if (e.key !== "Tab") return;
+    // Another dialog opened on top (the first-sign-in merge prompt can arrive
+    // late): Tab belongs to that one.
+    if (e.key !== "Tab" || otherOverlayOpen(overlay)) return;
     // Keep Tab inside the dialog.
     const stops = Array.from(dialog.querySelectorAll<HTMLElement>("a[href], button"));
     const first = stops[0];
@@ -177,13 +189,10 @@ function init(): void {
   setTimeout(() => {
     // Another dialog (sign-in, the first-sign-in merge prompt) has the screen:
     // leave the invitation for the next page.
-    const busy = Array.from(document.querySelectorAll('[role="dialog"], .confirm-overlay')).some(
-      (o) => o.getClientRects().length > 0 && getComputedStyle(o).visibility !== "hidden",
-    );
     // Opened from the footer link in the meantime: do not show it twice. And
     // without a saved flag it would come back on every page, so skip it; the
     // footer link still opens it.
-    if (busy || !shouldAutoShowInvite(readEnv()) || !markSeen()) return;
+    if (otherOverlayOpen(null) || !shouldAutoShowInvite(readEnv()) || !markSeen()) return;
     showAndroidTestInvite();
   }, SHOW_DELAY_MS);
 }

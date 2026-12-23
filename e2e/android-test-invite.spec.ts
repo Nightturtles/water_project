@@ -56,6 +56,19 @@ test.describe("Android test invitation", () => {
     await page.keyboard.press("Shift+Tab");
     await expect(close).toBeFocused();
 
+    // A dialog that opens on top gets Tab to itself.
+    await page.evaluate(() => {
+      const other = document.createElement("div");
+      other.className = "confirm-overlay";
+      other.innerHTML = '<div role="dialog"><button id="other-btn">Other</button></div>';
+      document.body.appendChild(other);
+    });
+    await page.keyboard.press("Tab");
+    await expect(page.locator("#other-btn")).toBeFocused();
+    await page.evaluate(() =>
+      document.querySelector("#other-btn")?.closest(".confirm-overlay")?.remove(),
+    );
+
     await close.click();
     await expect(dialog).toBeHidden();
   });
