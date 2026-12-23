@@ -1980,6 +1980,53 @@ select:focus {
   justify-content: center;
 }
 
+/* Website invitation to the Android closed test
+   (src/components/android-test-invite.ts): a wider, left-aligned dialog. */
+.confirm-dialog.android-test-invite {
+  max-width: 420px;
+}
+
+.confirm-dialog.android-test-invite h2 {
+  font-size: 1.1rem;
+  margin-bottom: 0.75rem;
+}
+
+.confirm-dialog.android-test-invite p {
+  text-align: left;
+  margin-bottom: 0.75rem;
+}
+
+.android-test-invite__steps {
+  margin: 0 0 0.75rem 1.25rem;
+  font-size: 0.95rem;
+}
+
+.android-test-invite__steps li {
+  margin-bottom: 0.5rem;
+}
+
+.confirm-dialog.android-test-invite .android-test-invite__note {
+  font-size: 0.8rem;
+  color: var(--gray-500);
+  margin-bottom: 1.25rem;
+}
+
+.android-test-link {
+  margin-top: 0.75rem;
+  text-align: center;
+}
+
+.android-test-link__btn {
+  background: none;
+  border: 0;
+  padding: 0.5rem;
+  font: inherit;
+  font-size: 0.85rem;
+  color: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
 /* First-sign-in merge prompt (src/lib/merge-dialog.ts): a wider, left-aligned
    confirm dialog with one card per choice saying what that choice changes. */
 .confirm-dialog.merge-dialog {
