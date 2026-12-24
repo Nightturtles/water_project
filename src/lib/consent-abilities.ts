@@ -12,7 +12,7 @@ export const SHOWN_ABILITIES_VERSION = 2;
 const ABILITIES_ADDED: Record<number, string[]> = {
   2: [
     "switch your minerals and concentrates on or off",
-    "choose your active recipe and source water",
+    "choose your active recipe and starting water",
   ],
 };
 

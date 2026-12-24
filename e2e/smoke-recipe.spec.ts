@@ -214,10 +214,11 @@ test.describe("index.html — creator-gated share prompt (signed in)", () => {
   // Native dialogs (window.confirm/alert) are auto-dismissed by Playwright,
   // which silently CANCELS the action that raised them. That bit us hard:
   // a stale synced draft made the page dirty at load, the "Discard unsaved
-  // changes?" confirm on profile switch got auto-dismissed, the test kept
-  // editing the still-active built-in profile, and Save Changes planted a
-  // creator-owned shadow copy of `cafelytic-filter` in the cloud — poisoning
-  // every subsequent run. Record every dialog so assertions can fail loudly.
+  // changes?" confirm on profile switch (a native one then) got auto-dismissed,
+  // the test kept editing the still-active built-in profile, and Save Changes
+  // planted a creator-owned shadow copy of `cafelytic-filter` in the cloud —
+  // poisoning every subsequent run. The app has no native dialogs left; record
+  // any that appear so assertions can fail loudly.
   const nativeDialogs: string[] = [];
 
   // Per-run unique tag so concurrent CI runs (and re-runs after a crash) can't
@@ -281,22 +282,23 @@ test.describe("index.html — creator-gated share prompt (signed in)", () => {
   }
 
   // Activate a seeded profile tile and PROVE it took. The profile-switch
-  // click path in script.js raises window.confirm("Discard unsaved changes?")
-  // when the page considers the active profile dirty (e.g. a stale synced
-  // draft restored on load, or a cloud row drifting from the rendered
-  // values). Playwright dismisses that confirm, which cancels the switch —
-  // and every subsequent edit/save in the test then mutates the WRONG
-  // (real, durable) profile. Assert aria-pressed so that failure mode dies
-  // here with a diagnosis instead of corrupting the test account.
+  // click path in script.ts asks "Discard unsaved changes?" (showConfirm) when
+  // the page considers the active profile dirty (e.g. a stale synced draft
+  // restored on load, or a cloud row drifting from the rendered values), and
+  // does not switch until that is answered — so every subsequent edit/save in
+  // the test would mutate the WRONG (real, durable) profile. Assert that nothing
+  // was asked and that aria-pressed moved, so that failure mode dies here with a
+  // diagnosis instead of corrupting the test account.
   async function activateSeededProfile(p: Page, slug: string) {
     const tile = p.locator(`#profile-buttons [data-profile="${slug}"]`);
     await tile.click();
-    expect(
-      nativeDialogs,
-      "a native dialog fired during profile activation — likely 'Discard unsaved changes?', " +
+    expect(nativeDialogs, "a native dialog fired during profile activation").toEqual([]);
+    await expect(
+      p.locator("#confirm-overlay"),
+      "a confirm opened during profile activation — likely 'Discard unsaved changes?', " +
         "meaning the page loaded dirty (stale synced draft or cloud-row drift). " +
-        "The dismissed confirm cancels the profile switch.",
-    ).toEqual([]);
+        "The profile switch waits for its answer.",
+    ).toBeHidden();
     await expect(
       tile,
       `seeded profile "${slug}" did not become the active tile after click`,

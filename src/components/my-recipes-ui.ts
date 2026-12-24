@@ -27,6 +27,7 @@ import {
   slugify,
   unusedProfileKey,
 } from "../lib/storage";
+import { showConfirm, showNotice } from "./ui-shared";
 
 function el<K extends keyof HTMLElementTagNameMap>(
   tag: K,
@@ -641,24 +642,24 @@ function save(recipe: LibraryRecipeRow, ctx: SaveContext) {
 
 interface ConfirmUnpublishOptions {
   onUnpublished?: () => void;
-  confirm?: (message: string) => boolean;
-  alert?: (message: string) => void;
 }
 
 // confirmUnpublish(recipe, { onUnpublished })
 // Asks the user to confirm, then flips is_public=false in Supabase and
 // mirrors the change into localStorage. onUnpublished fires on success; a
-// write that fails or can't reach the server is reported with an alert.
+// write that fails or can't reach the server is reported in a notice.
 function confirmUnpublish(recipe: LibraryRecipeRow, options?: ConfirmUnpublishOptions): void {
   options = options || {};
   const onUnpublished = typeof options.onUnpublished === "function" ? options.onUnpublished : null;
 
-  const confirmFn =
-    typeof options.confirm === "function" ? options.confirm : window.confirm.bind(window);
-  const alertFn = typeof options.alert === "function" ? options.alert : window.alert.bind(window);
-  const ok = confirmFn('Unpublish "' + (recipe.label || "") + '" from the Recipe Library?');
-  if (!ok) return;
+  showConfirm(
+    'Unpublish "' + (recipe.label || "") + '" from the Recipe Library?',
+    () => unpublish(recipe, onUnpublished),
+    { yesLabel: "Unpublish", noLabel: "Cancel", focusNo: true },
+  );
+}
 
+function unpublish(recipe: LibraryRecipeRow, onUnpublished: (() => void) | null): void {
   // Mirror into localStorage only after the remote update lands. Earlier
   // versions flipped local first, which desynced the preset rail from
   // Supabase whenever the write failed.
@@ -686,7 +687,7 @@ function confirmUnpublish(recipe: LibraryRecipeRow, options?: ConfirmUnpublishOp
   runOwnerUpdate(recipe.id, { is_public: false }, "unpublish")
     .then(function (outcome) {
       if (outcome !== "ok") {
-        alertFn(
+        showNotice(
           outcome === "unreachable"
             ? UNREACHABLE_UNPUBLISH_MESSAGE
             : "Failed to unpublish the recipe. Please try again.",

@@ -215,7 +215,7 @@ function ensureOverlay(): void {
 
 function buildMineralListHtml(minerals: StockEditorMineral[]): string {
   if (!minerals || minerals.length === 0) {
-    return '<p class="hint stock-pane-empty">No minerals yet. Click "+ Add mineral" below.</p>';
+    return '<p class="hint stock-pane-empty">No minerals yet. Tap "+ Add mineral" below.</p>';
   }
   let html = "";
   for (let idx = 0; idx < minerals.length; idx++) {
@@ -490,7 +490,7 @@ function handleSave(): void {
     // pantry" on the next render. Block re-importing the same slug to
     // match minerals.html:1261.
     if (Object.prototype.hasOwnProperty.call(specs, s.importSlug)) {
-      showError("This library stock is already in your pantry.");
+      showError("You already have this library concentrate.");
       return;
     }
     finalSlug = String(s.importSlug);
@@ -552,29 +552,6 @@ function handleDelete(): void {
   const label = specs[s.editSlug]?.label || s.editSlug;
   const slug = s.editSlug;
   const onSaved = s.onSaved;
-  if (typeof showConfirm !== "function") {
-    // showConfirm is defined in ui-shared.ts; if missing, fall back to a
-    // browser-native prompt rather than silently destroying user data.
-    // Mirror the showConfirm branch's post-delete steps so the underlying
-    // selector still rebuilds via cw:minerals-changed and a throwing
-    // onSaved callback can't break the modal close.
-    if (!confirm('Delete recipe concentrate "' + label + '"?')) return;
-    deleteStock(slug);
-    closeEditor();
-    window.dispatchEvent(
-      new CustomEvent("cw:minerals-changed", {
-        detail: { scope: "concentrates", category: "stock", deletedSlug: slug },
-      }),
-    );
-    if (typeof onSaved === "function") {
-      try {
-        onSaved(null);
-      } catch (err) {
-        console.error(err);
-      }
-    }
-    return;
-  }
   showConfirm('Delete recipe concentrate "' + label + '"?', function () {
     deleteStock(slug);
     closeEditor();

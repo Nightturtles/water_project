@@ -94,7 +94,7 @@ function initSourceWaterSection(options?: InitSourceWaterOptions): SourceWaterSe
     if (sourceSaveBtn) window.applyAuthGate(sourceSaveBtn, { reason: "save-profile" });
     if (sourceSaveChangesBtn)
       window.applyAuthGate(sourceSaveChangesBtn, { reason: "save-profile" });
-    if (sourceEditModeBtn) window.applyAuthGate(sourceEditModeBtn, { reason: "save-profile" });
+    if (sourceEditModeBtn) window.applyAuthGate(sourceEditModeBtn, { reason: "edit-source-water" });
   }
   const sourceAlkalinityInput = document.getElementById("src-alkalinity") as HTMLInputElement;
   const sourceBicarbonateInput = document.getElementById("src-bicarbonate") as HTMLInputElement;
@@ -241,11 +241,13 @@ function initSourceWaterSection(options?: InitSourceWaterOptions): SourceWaterSe
   }
 
   function renderSourcePresetButtons() {
-    // Preserve the estimate-open button across re-renders so its click +
-    // auth-gate listeners (bound once in estimate-water-ui.ts) survive. We hold
-    // the node reference, wipe the container, then re-append after the generic
-    // category buttons below.
-    const estimateBtn = sourcePresetsContainer.querySelector("#estimate-open-btn");
+    // Preserve the estimate button and its form across re-renders so their
+    // listeners (bound once in estimate-water-ui.ts) and anything typed survive.
+    // We hold the node references, wipe the container, then re-append after the
+    // generic category buttons below.
+    const estimateNodes = Array.from(
+      sourcePresetsContainer.querySelectorAll("#estimate-open-btn, #estimate-water-card"),
+    );
     sourcePresetsContainer.innerHTML = "";
     const allPresets = getAllPresets();
 
@@ -290,6 +292,7 @@ function initSourceWaterSection(options?: InitSourceWaterOptions): SourceWaterSe
         del.className = "preset-delete";
         del.dataset.delete = key;
         del.textContent = "×";
+        btn.classList.add("has-delete");
         btn.appendChild(del);
       }
       sourcePresetsContainer.appendChild(btn);
@@ -309,15 +312,15 @@ function initSourceWaterSection(options?: InitSourceWaterOptions): SourceWaterSe
       heading.textContent = categoryLabels[cat] || cat;
       sourcePresetsContainer.appendChild(heading);
       for (const [key, preset] of entries) appendButton(key, preset);
-      if (estimateBtn && cat === "generic") {
-        sourcePresetsContainer.appendChild(estimateBtn);
+      if (cat === "generic") {
+        sourcePresetsContainer.append(...estimateNodes);
         estimateAppended = true;
       }
     }
     // Fallback when the generic bucket is empty — keep the preserved estimate
-    // node (and its once-bound listeners) in the DOM.
-    if (estimateBtn && !estimateAppended) {
-      sourcePresetsContainer.appendChild(estimateBtn);
+    // nodes (and their once-bound listeners) in the DOM.
+    if (!estimateAppended) {
+      sourcePresetsContainer.append(...estimateNodes);
     }
     for (const [key, preset] of customEntries) appendButton(key, preset);
 

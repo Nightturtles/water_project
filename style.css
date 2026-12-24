@@ -27,6 +27,12 @@
   --red-bg: rgba(248, 113, 113, 0.1);
   --focus-ring: rgba(59, 130, 246, 0.3);
   --surface: #ffffff;
+  /* A filled button with white text. The same in both themes: the dark theme's
+     lighter blues leave white text at 2.5:1. */
+  --button-blue: #2563eb;
+  --button-blue-hover: #1d4ed8;
+  /* A small filled tag on a card. --gray-100 is the card color itself in dark. */
+  --chip-bg: var(--gray-100);
   --radius: 12px;
   --content-max-width: 800px;
 
@@ -62,6 +68,7 @@
   --red-bg: rgba(248, 113, 113, 0.15);
   --focus-ring: rgba(96, 165, 250, 0.35);
   --surface: #1e293b;
+  --chip-bg: var(--gray-200);
 
   /* Brand colors (Dark · Primary) */
   --brand-cafe: #4B8FE0;
@@ -82,6 +89,17 @@ body {
   color: var(--gray-900);
   line-height: 1.6;
   min-height: 100vh;
+}
+
+/* Any link without a color of its own. The browser's default blue and visited
+   purple are close to unreadable on the dark theme's navy. */
+a {
+  color: var(--blue-700);
+}
+
+/* A long line of code wraps instead of making the page scroll sideways. */
+code {
+  overflow-wrap: anywhere;
 }
 
 /* ========================
@@ -377,7 +395,8 @@ header h1 {
   color: var(--blue-700);
   font-weight: 600;
   text-decoration: none;
-  white-space: nowrap;
+  /* One line where it fits; wraps inside itself at large text sizes. */
+  display: inline-block;
 }
 
 .subtitle-link:hover {
@@ -416,6 +435,8 @@ main > .card:last-child {
 
 .section-header-actions {
   display: flex;
+  /* At large text sizes the button moves below the heading instead of over it. */
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
@@ -424,7 +445,10 @@ main > .card:last-child {
 
 .section-header-actions h2 {
   margin-bottom: 0;
-  min-width: 0;
+  /* Zero basis, so a long heading wraps beside the button before the button
+     drops to its own line; that only happens when the longest word won't fit. */
+  flex: 1 1 0;
+  min-width: min-content;
   display: flex;
   align-items: center;
 }
@@ -444,7 +468,7 @@ main > .card:last-child {
   margin-right: 0.5rem;
   vertical-align: middle;
   border-radius: 50%;
-  background: var(--blue-600);
+  background: var(--button-blue);
   color: #fff;
   font-size: 0.85rem;
   font-weight: 600;
@@ -475,7 +499,8 @@ main > .card:last-child {
   position: absolute;
   right: 0.25rem;
   top: 50%;
-  transform: translateY(-50%) rotate(-135deg);
+  /* Down when closed, up when open, as on "More options". */
+  transform: translateY(-50%) rotate(45deg);
   width: 0.5rem;
   height: 0.5rem;
   border-right: 2px solid var(--gray-500);
@@ -484,7 +509,7 @@ main > .card:last-child {
 }
 
 .card-collapsible-summary[aria-expanded="true"]::after {
-  transform: translateY(-50%) rotate(45deg);
+  transform: translateY(-50%) rotate(-135deg);
 }
 
 .card-collapsible-summary:hover,
@@ -825,9 +850,9 @@ select:focus {
   text-overflow: ellipsis;
 }
 
-.profile-btn[data-profile]:not([data-profile="custom"]):not([data-profile="library"]),
-.preset-btn[data-preset]:not([data-preset="custom"]):not([data-preset="library"]),
-.taste-preset-btn[data-preset]:not([data-preset="custom"]):not([data-preset="library"]) {
+/* Room for the delete mark, only while edit mode shows one: reserved all the
+   time, it pushed the label off center. */
+.preset-btn.has-delete {
   padding-right: 1.8rem;
 }
 
@@ -909,9 +934,10 @@ select:focus {
 /* Starting Water collapse: collapsed shows only the active preset + the
    "More options" toggle; expanding reveals the full categorized list. Driven by
    the .presets-collapsed class, so moving the .active class (on selection) keeps
-   the collapsed view correct without a re-render. */
-.source-presets.presets-collapsed .preset-category-label,
-.source-presets.presets-collapsed .preset-btn:not(.active) {
+   the collapsed view correct without a re-render. Direct children only: the ZIP
+   form sits in the list too and keeps its own buttons. */
+.source-presets.presets-collapsed > .preset-category-label,
+.source-presets.presets-collapsed > .preset-btn:not(.active) {
   display: none;
 }
 
@@ -1069,8 +1095,8 @@ select:focus {
 }
 
 .enable-mineral-btn {
-  border: 1px solid var(--blue-600);
-  background: var(--blue-600);
+  border: 1px solid var(--button-blue);
+  background: var(--button-blue);
   color: #fff;
   border-radius: 6px;
   padding: 0.3rem 0.75rem;
@@ -1081,8 +1107,8 @@ select:focus {
 }
 
 .enable-mineral-btn:hover {
-  background: var(--blue-700);
-  border-color: var(--blue-700);
+  background: var(--button-blue-hover);
+  border-color: var(--button-blue-hover);
 }
 
 .enable-mineral-btn:focus-visible {
@@ -1126,7 +1152,7 @@ select:focus {
   margin: 0;
   padding: 0.5rem 0.75rem;
   border-radius: 8px;
-  background: var(--gray-100);
+  background: var(--chip-bg);
 }
 
 .range-guidance-line + .range-guidance-line {
@@ -1149,8 +1175,6 @@ select:focus {
 
 .range-guidance-line.ok {
   color: var(--green-600);
-  padding-left: 0;
-  padding-right: 0;
 }
 
 .recipe-supplement-panel {
@@ -1691,7 +1715,6 @@ select:focus {
 .mineral-formula {
   font-size: 0.8rem;
   color: var(--gray-500);
-  font-family: "Georgia", serif;
 }
 
 .mineral-desc {
@@ -1832,12 +1855,15 @@ select:focus {
   border: 0;
 }
 
-/* Estimate-water UI (allowlisted; see estimate-water-ui.js) */
+/* Estimate-water UI (see src/components/estimate-water-ui.ts). A full row of
+   the preset list, right below the button that opens it: flex on desktop, a
+   grid on phones. */
 .estimate-water-card {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
-  margin: 0.5rem 0 1rem;
+  flex: 0 0 100%;
+  grid-column: 1 / -1;
 }
 
 /* `display: flex` above otherwise overrides the [hidden] attribute. */
@@ -1870,7 +1896,7 @@ select:focus {
 }
 
 #estimate-zip {
-  width: 7rem;
+  width: 9rem;
 }
 
 #estimate-provider {
@@ -1978,6 +2004,11 @@ select:focus {
   display: flex;
   gap: 0.75rem;
   justify-content: center;
+}
+
+/* `.preset-btn` sets a display, which otherwise overrides [hidden]. */
+.confirm-actions .preset-btn[hidden] {
+  display: none;
 }
 
 /* Website invitation to the Android closed test
@@ -2288,9 +2319,8 @@ select:focus {
 }
 
 .library-picker-filter-row {
-  /* tighter than .rx-filter-row defaults — modal has less room */
-  flex-direction: row;
-  align-items: center;
+  /* tighter than .rx-filter-row defaults — modal has less room. Direction and
+     alignment come from .rx-filter-row: stacked on phones, a row on desktop. */
   gap: 0.5rem;
   margin: 0;
 }
@@ -2550,23 +2580,6 @@ input[type="range"]::-moz-range-thumb {
   color: var(--red-600);
 }
 
-/* SO4:Cl ratio box in result-grid (Taste Tuner, Recipe Builder) — matches ion cell colors, same width as result-cell */
-.result-ratio-cell {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  width: calc((100% - 3 * 0.5rem) / 4);
-  min-width: 0;
-  box-sizing: border-box;
-  padding: 0.75rem 0.5rem;
-  background: var(--gray-50) !important;
-  border: none !important;
-}
-.result-ratio-cell .metric-value {
-  color: var(--gray-900);
-}
-
 /* ========================
    Metrics row (GH, KH, TDS)
    ======================== */
@@ -2609,8 +2622,11 @@ input[type="range"]::-moz-range-thumb {
 .metric-label--has-tooltip {
   position: relative;
   cursor: help;
-  display: inline-block;
+  /* Only as wide as its text, for the tooltip, but still a block: an inline
+     box sat lower than the labels of the tiles beside it. */
+  width: fit-content;
   max-width: 100%;
+  margin: 0 auto;
   outline-offset: 2px;
 }
 
@@ -2630,7 +2646,10 @@ input[type="range"]::-moz-range-thumb {
   color: var(--gray-50);
   background: var(--gray-900);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
-  white-space: nowrap;
+  /* One line at normal text sizes. Hidden or not, a wider bubble would reach
+     past the screen edge and make the whole page scroll sideways. */
+  width: max-content;
+  max-width: 10rem;
   pointer-events: none;
   opacity: 0;
   visibility: hidden;
@@ -2678,7 +2697,7 @@ input[type="range"]::-moz-range-thumb {
 .base-tag {
   display: inline-block;
   padding: 0.25rem 0.75rem;
-  background: var(--gray-100);
+  background: var(--chip-bg);
   border-radius: 6px;
   font-size: 0.8rem;
   color: var(--gray-700);
@@ -2881,6 +2900,12 @@ footer {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  #estimate-zip,
+  #estimate-provider {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+
   .profile-btn,
   .preset-btn,
   .taste-preset-btn {
@@ -2932,8 +2957,7 @@ footer {
     font-size: 1.1rem;
   }
 
-  .result-cell,
-  .result-ratio-cell {
+  .result-cell {
     width: calc((100% - 0.5rem) / 2);
   }
 
@@ -3114,8 +3138,7 @@ footer {
     flex-basis: 108px;
   }
 
-  .result-cell,
-  .result-ratio-cell {
+  .result-cell {
     width: 100%;
   }
 
@@ -3298,7 +3321,7 @@ footer {
   padding: 0.625rem 1rem;
   border: none;
   border-radius: 8px;
-  background: var(--blue-600);
+  background: var(--button-blue);
   color: #fff;
   font-size: 0.95rem;
   font-weight: 600;
@@ -3309,7 +3332,7 @@ footer {
 }
 
 .login-submit-btn:hover {
-  background: var(--blue-700);
+  background: var(--button-blue-hover);
 }
 
 .login-submit-btn:disabled {
@@ -3501,7 +3524,8 @@ footer {
 
 .rx-segmented-button {
   flex: 1 1 0;
-  min-width: 0;
+  /* Never narrower than its label: a row that runs out of room wraps. */
+  min-width: min-content;
   /* Tight padding + slightly smaller font on mobile so the 4-option Roast
      row (All/Light/Medium/Dark) fits narrow viewports without "Medium"
      overflowing its button. Desktop restores the comfortable sizing below. */
@@ -3646,9 +3670,9 @@ footer {
 .rx-empty-clear {
   margin-top: 0.75rem;
   padding: 0.55rem 1.1rem;
-  border: 1px solid var(--blue-500);
+  border: 1px solid var(--button-blue);
   border-radius: 10px;
-  background: var(--blue-500);
+  background: var(--button-blue);
   color: #fff;
   font-size: 0.9rem;
   font-weight: 600;
@@ -3660,8 +3684,8 @@ footer {
 }
 
 .rx-empty-clear:hover {
-  background: var(--blue-600);
-  border-color: var(--blue-600);
+  background: var(--button-blue-hover);
+  border-color: var(--button-blue-hover);
 }
 
 /* ---- Owner actions on cards (restored post-D5) ---- */
@@ -3933,14 +3957,14 @@ footer {
 }
 
 .rx-edit-save {
-  border: 1px solid var(--blue-500);
-  background: var(--blue-500);
+  border: 1px solid var(--button-blue);
+  background: var(--button-blue);
   color: #fff;
 }
 
 .rx-edit-save:hover {
-  background: var(--blue-600);
-  border-color: var(--blue-600);
+  background: var(--button-blue-hover);
+  border-color: var(--button-blue-hover);
 }
 
 .rx-edit-save:disabled {
@@ -4088,7 +4112,7 @@ footer {
   letter-spacing: 0.04em;
   padding: 0.1rem 0.4rem;
   border-radius: 4px;
-  background: var(--gray-100);
+  background: var(--chip-bg);
   color: var(--gray-700);
   flex-shrink: 0;
 }
@@ -4426,10 +4450,9 @@ footer {
 }
 
 .rx-detail-mineral-label {
-  font-size: 0.65rem;
+  /* Ion symbols keep their case: Ca and Mg, not CA and MG. */
+  font-size: 0.75rem;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
   color: var(--gray-500);
 }
 
@@ -4977,6 +5000,14 @@ footer {
   padding-left: 1.25rem;
 }
 
+.privacy-card section + section {
+  margin-top: 1.75rem;
+}
+
+.privacy-card p + p {
+  margin-top: 0.75rem;
+}
+
 .start-principles {
   padding-left: 0;
   list-style: none;
@@ -5035,7 +5066,7 @@ footer {
 }
 
 .start-cta:hover {
-  background: var(--blue-500);
+  background: var(--button-blue);
   color: #ffffff;
 }
 
@@ -5072,9 +5103,8 @@ footer {
   line-height: 1.2;
   border: 1px solid var(--gray-300);
   border-radius: 999px;
-  background: var(--gray-100);
+  background: var(--chip-bg);
   color: var(--gray-900);
-  white-space: nowrap;
 }
 
 .mineral-chip--empty {
@@ -5355,6 +5385,17 @@ html.is-capacitor .bottom-nav {
   border-top: 1px solid var(--gray-200);
   box-shadow: 0 -2px 10px rgba(15, 23, 42, 0.04);
   padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+}
+/* Android, while the on-screen keyboard is up (trackKeyboard in ui-shared.ts):
+   the bar would sit on top of the keyboard, and a dialog needs what is left of
+   the screen. The library picker drops its filters until the keyboard closes,
+   so the search shows its results. */
+html.keyboard-open .bottom-nav,
+html.keyboard-open .library-picker-filters {
+  display: none;
+}
+html.keyboard-open .library-picker-dialog {
+  max-height: calc(100vh - 2 * env(safe-area-inset-top, 0px) - 1rem);
 }
 .bottom-nav__tab {
   flex: 1;

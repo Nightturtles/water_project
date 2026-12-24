@@ -16,7 +16,7 @@ describe("abilitiesNotYetApproved", () => {
     const missing = abilitiesNotYetApproved(1, 2);
     expect(missing.length).toBeGreaterThan(0);
     expect(missing.join(" ")).toMatch(/minerals and concentrates/);
-    expect(missing.join(" ")).toMatch(/active recipe and source water/);
+    expect(missing.join(" ")).toMatch(/active recipe and starting water/);
   });
 
   it("treats a missing or odd record as version 1", () => {

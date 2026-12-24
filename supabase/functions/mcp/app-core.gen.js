@@ -1,7 +1,7 @@
 // GENERATED FILE - do not edit. Source: src/lib/mcp-core.ts
 // Regenerate with: npm run mcp:build
-// source-hash: e10dbc7cb3916ca37c970de4b9c88afad700f47170644303b2992c3d24d486ba
-// body-hash: 66cf06ad5f55ac30e95a9d1dc2f095e98b7e6727abff8ae92710dc9cfc74cd9c
+// source-hash: f4b7834ec749b6a68516c273a5ac8c916bacdba7ce268213cd2789fcd2a74144
+// body-hash: 15226ff4b1d09dc95505d3bcf5470972ca6016b1d06992db42aa22d550f9791f
 // deno-lint-ignore-file
 // deno-fmt-ignore-file
 // src/lib/constants.ts
@@ -224,7 +224,7 @@ const TARGET_PRESETS = {
 		sulfate: 16,
 		chloride: 26,
 		bicarbonate: 13,
-		description: "Cafelytic in-house light-roast filter recipe. Mg-dominant with a chloride and sulfate blend, sodium-free, K-buffered."
+		description: "Cafelytic in-house light-roast filter recipe. Mg-dominant with a chloride and sulfate blend. Buffered with potassium bicarbonate; baking soda also works and adds a little sodium."
 	},
 	sca: {
 		label: "SCA Standard",
@@ -385,7 +385,7 @@ const WATER_PROFILE_RANGE_BANDS = {
 		kh: {
 			preferredMin: 30,
 			preferredMax: 90,
-			warnMin: 10,
+			warnMin: 7,
 			warnMax: 130,
 			dangerMin: 5,
 			dangerMax: 200
@@ -401,15 +401,15 @@ const WATER_PROFILE_RANGE_BANDS = {
 		calcium: {
 			preferredMin: 8,
 			preferredMax: 90,
-			warnMin: 4,
+			warnMin: 2.5,
 			warnMax: 120,
 			dangerMin: null,
 			dangerMax: 160
 		},
 		magnesium: {
-			preferredMin: 2,
+			preferredMin: 0,
 			preferredMax: 40,
-			warnMin: 1,
+			warnMin: null,
 			warnMax: 55,
 			dangerMin: null,
 			dangerMax: 75
@@ -2261,8 +2261,8 @@ function evaluateWaterProfileRanges(ions, options = {}) {
 		addBandFinding(label, value, unit, band.preferredMin ?? null, band.preferredMax ?? null, band.warnMin ?? null, band.warnMax ?? null, band.dangerMin ?? null, band.dangerMax ?? null);
 	}
 	addBandFindingFromConfig("TDS", metrics.tds, "mg/L", methodBands.tds);
-	addBandFindingFromConfig("KH", metrics.kh, "mg/L as CaCO3", methodBands.kh);
-	addBandFindingFromConfig("GH", metrics.gh, "mg/L as CaCO3", methodBands.gh);
+	addBandFindingFromConfig("KH", metrics.kh, "mg/L as CaCO₃", methodBands.kh);
+	addBandFindingFromConfig("GH", metrics.gh, "mg/L as CaCO₃", methodBands.gh);
 	addBandFindingFromConfig("Calcium", normalized.calcium, "mg/L", methodBands.calcium);
 	addBandFindingFromConfig("Magnesium", normalized.magnesium, "mg/L", methodBands.magnesium);
 	const sodiumBands = Array.isArray(alkalinitySources) && alkalinitySources.includes("baking-soda") ? methodBands.sodium.bakingSoda : methodBands.sodium.default;
@@ -3019,16 +3019,16 @@ function computeDoses(input) {
 		}
 		if ((residualIons.calcium || 0) < -1) {
 			const achieved = Math.round(targetCaMgL - (residualIons.calcium || 0));
-			result.warnings.push(`Source water + Recipe Concentrate already exceed the target for Calcium (${achieved} vs ${targetCaMgL} mg/L).`);
+			result.warnings.push(`Starting water + Recipe Concentrate already exceed the target for Calcium (${achieved} vs ${targetCaMgL} mg/L).`);
 		}
 		if ((residualIons.magnesium || 0) < -1) {
 			const achieved = Math.round(targetMgMgL - (residualIons.magnesium || 0));
-			result.warnings.push(`Source water + Recipe Concentrate already exceed the target for Magnesium (${achieved} vs ${targetMgMgL} mg/L).`);
+			result.warnings.push(`Starting water + Recipe Concentrate already exceed the target for Magnesium (${achieved} vs ${targetMgMgL} mg/L).`);
 		}
 		const alkResidAsCaCO3 = (residualIons.bicarbonate || 0) * HCO3_TO_CACO3;
 		if (alkResidAsCaCO3 < -1) {
 			const achieved = Math.round(targetAlkAsCaCO3 - alkResidAsCaCO3);
-			result.warnings.push(`Source water + Recipe Concentrate already exceed the target for Alkalinity (${achieved} vs ${targetAlkAsCaCO3} mg/L as CaCO₃).`);
+			result.warnings.push(`Starting water + Recipe Concentrate already exceed the target for Alkalinity (${achieved} vs ${targetAlkAsCaCO3} mg/L as CaCO₃).`);
 		}
 		result.finalIons = finalIonsFrom(sourceWater, combinedStockMineralGramsPerL);
 		return result;
@@ -3056,9 +3056,9 @@ function computeDoses(input) {
 		if (CACL2_FORMS.includes(mineralId) ? CACL2_FORMS.some((form) => selectedMinerals.includes(form)) : selectedMinerals.includes(mineralId)) conflictMineralIds.add(mineralId);
 	});
 	if (conflictMineralIds.size > 0) warnings.push("You’ve selected both the normal and concentrate version of a mineral. We will default to using the concentrate.");
-	if (rawDeltaCa < 0) warnings.push(`Your source water already exceeds the target for Calcium (${sourceWater.calcium || 0} vs ${targetCaMgL} mg/L).`);
-	if (rawDeltaMg < 0) warnings.push(`Your source water already exceeds the target for Magnesium (${sourceWater.magnesium || 0} vs ${targetMgMgL} mg/L).`);
-	if (rawDeltaAlk < 0) warnings.push(`Your source water already exceeds the target for Alkalinity (${Math.round(sourceAlkAsCaCO3)} vs ${targetAlkAsCaCO3} mg/L as CaCO₃).`);
+	if (rawDeltaCa < 0) warnings.push(`Your starting water already exceeds the target for Calcium (${sourceWater.calcium || 0} vs ${targetCaMgL} mg/L).`);
+	if (rawDeltaMg < 0) warnings.push(`Your starting water already exceeds the target for Magnesium (${sourceWater.magnesium || 0} vs ${targetMgMgL} mg/L).`);
+	if (rawDeltaAlk < 0) warnings.push(`Your starting water already exceeds the target for Alkalinity (${Math.round(sourceAlkAsCaCO3)} vs ${targetAlkAsCaCO3} mg/L as CaCO₃).`);
 	if (mgSourceIds.length === 0 && deltaMg > 0) warnings.push("You need an enabled magnesium source (Epsom Salt or Magnesium Chloride).");
 	if (caSourceIds.length === 0 && deltaCa > 0) warnings.push("You need an enabled calcium source (Calcium Chloride or Gypsum).");
 	const caMgGramsPerL = allocation.gramsPerL;
@@ -3073,7 +3073,7 @@ function computeDoses(input) {
 			const targetNa = Number(target && target.sodium) || 0;
 			const targetK = Number(target && target.potassium) || 0;
 			const usedSodium = usedSources[0] === "baking-soda";
-			const reason = (usedSodium ? targetK : targetNa) > 0 ? "your source water already meets the " + (usedSodium ? "potassium" : "sodium") + " target" : (usedSodium ? targetNa : targetK) > 0 ? "the target profile only calls for " + (usedSodium ? "sodium" : "potassium") : "the target profile has no Na/K targets to guide the split";
+			const reason = (usedSodium ? targetK : targetNa) > 0 ? "your starting water already meets the " + (usedSodium ? "potassium" : "sodium") + " target" : (usedSodium ? targetNa : targetK) > 0 ? "the target profile only calls for " + (usedSodium ? "sodium" : "potassium") : "the target profile has no Na/K targets to guide the split";
 			warnings.push("Both alkalinity sources are enabled, but " + reason + ": using only " + usedName + ".");
 		}
 	}

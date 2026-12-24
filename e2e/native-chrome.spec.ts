@@ -10,25 +10,47 @@ import { test, expect, type BrowserContext } from "@playwright/test";
 // Make the page believe it runs inside the Capacitor shell. window.Capacitor
 // starts out native (as the real shell provides it, before any page script),
 // and stays native when @capacitor/core reassigns it during module init.
-async function forceNative(context: BrowserContext, platform: "android" | "ios"): Promise<void> {
-  await context.addInitScript((plat) => {
-    const patch = (v: Record<string, unknown>): Record<string, unknown> => {
-      v.isNativePlatform = () => true;
-      v.getPlatform = () => plat;
-      return v;
-    };
-    let real: unknown = patch({});
-    Object.defineProperty(window, "Capacitor", {
-      configurable: true,
-      enumerable: true,
-      get() {
-        return real;
-      },
-      set(v) {
-        real = v && typeof v === "object" ? patch(v as Record<string, unknown>) : v;
-      },
-    });
-  }, platform);
+// recordAppCalls stands in for the App plugin's native half and lists what it
+// is asked in window.__asked. It is set up here, not in an init script of its
+// own, because Playwright does not promise the order those run in.
+async function forceNative(
+  context: BrowserContext,
+  platform: "android" | "ios",
+  { recordAppCalls = false } = {},
+): Promise<void> {
+  await context.addInitScript(
+    ({ plat, record }) => {
+      const patch = (v: Record<string, unknown>): Record<string, unknown> => {
+        v.isNativePlatform = () => true;
+        v.getPlatform = () => plat;
+        return v;
+      };
+      const shell = patch({});
+      if (record) {
+        const asked: string[] = [];
+        (window as unknown as { __asked: string[] }).__asked = asked;
+        shell.PluginHeaders = [
+          { name: "App", methods: [{ name: "minimizeApp", rtype: "promise" }] },
+        ];
+        shell.nativePromise = (plugin: string, method: string) => {
+          asked.push(`${plugin}.${method}`);
+          return Promise.resolve();
+        };
+      }
+      let real: unknown = shell;
+      Object.defineProperty(window, "Capacitor", {
+        configurable: true,
+        enumerable: true,
+        get() {
+          return real;
+        },
+        set(v) {
+          real = v && typeof v === "object" ? patch(v as Record<string, unknown>) : v;
+        },
+      });
+    },
+    { plat: platform, record: recordAppCalls },
+  );
 }
 
 test.describe("native app chrome is in the first frame", () => {
@@ -107,6 +129,49 @@ test.describe("native app chrome is in the first frame", () => {
     expect(logo.y + logo.height).toBeLessThanOrEqual(strip.y + strip.height);
   });
 
+  // The WebView gets shorter while Android's keyboard is up (trackKeyboard in
+  // src/components/ui-shared.ts); a smaller viewport stands in for that.
+  test("android: the bottom bar and the picker's filters make room for the keyboard", async ({
+    context,
+    page,
+  }) => {
+    await forceNative(context, "android");
+    const full = { width: 412, height: 860 };
+    const withKeyboard = { width: 412, height: 520 };
+    await page.setViewportSize(full);
+    await page.goto("/taste.html");
+    const bar = page.locator("nav.bottom-nav");
+    await expect(bar).toBeVisible();
+
+    // Shorter with nothing being typed (split screen) is not a keyboard.
+    await page.setViewportSize(withKeyboard);
+    await expect(page.locator("html")).not.toHaveClass(/keyboard-open/);
+    await expect(bar).toBeVisible();
+    await page.setViewportSize(full);
+
+    await page.evaluate(() => window.showLibraryPicker!({ brewMethod: "filter", onAdd() {} }));
+    const filters = page.locator(".library-picker-filters");
+    await expect(filters).toBeVisible();
+    await page.locator(".library-picker-search-input").focus();
+    await page.setViewportSize(withKeyboard);
+    await expect(bar).toBeHidden();
+    await expect(filters).toBeHidden();
+
+    // Leaving the field brings them back even if the page stays short, so a
+    // window resize taken for the keyboard cannot leave the app without its bar.
+    await page.locator(".library-picker-close").focus();
+    await expect(bar).toBeVisible();
+    await expect(filters).toBeVisible();
+
+    await page.setViewportSize(full);
+    await page.locator(".library-picker-search-input").focus();
+    await page.setViewportSize(withKeyboard);
+    await expect(bar).toBeHidden();
+    await page.setViewportSize(full);
+    await expect(bar).toBeVisible();
+    await expect(filters).toBeVisible();
+  });
+
   // The App plugin fires "backbutton" on the document for each press of
   // Android's Back once the app listens for it (initBackButton in
   // src/lib/capacitor-bootstrap.ts).
@@ -138,6 +203,22 @@ test.describe("native app chrome is in the first frame", () => {
 
     await back();
     await page.waitForURL("**/taste.html");
+  });
+
+  test("android: Back on the first page leaves the app", async ({ context, page }) => {
+    await forceNative(context, "android", { recordAppCalls: true });
+    const back = () => page.evaluate(() => document.dispatchEvent(new Event("backbutton")));
+    const asked = () => page.evaluate(() => (window as unknown as { __asked: string[] }).__asked);
+
+    await page.goto("/index.html");
+    await page.goto("/taste.html");
+    await back();
+    await page.waitForURL("**/index.html");
+    expect(await asked()).toEqual([]);
+
+    await back();
+    await expect.poll(asked).toEqual(["App.minimizeApp"]);
+    await expect(page).toHaveURL(/index\.html/);
   });
 
   test("a tapped tab takes the highlight on the page being left", async ({ context, page }) => {

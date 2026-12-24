@@ -610,8 +610,8 @@ export function evaluateWaterProfileRanges(
   }
 
   addBandFindingFromConfig("TDS", metrics.tds, "mg/L", methodBands.tds);
-  addBandFindingFromConfig("KH", metrics.kh, "mg/L as CaCO3", methodBands.kh);
-  addBandFindingFromConfig("GH", metrics.gh, "mg/L as CaCO3", methodBands.gh);
+  addBandFindingFromConfig("KH", metrics.kh, "mg/L as CaCO₃", methodBands.kh);
+  addBandFindingFromConfig("GH", metrics.gh, "mg/L as CaCO₃", methodBands.gh);
   addBandFindingFromConfig("Calcium", normalized.calcium, "mg/L", methodBands.calcium);
   addBandFindingFromConfig("Magnesium", normalized.magnesium, "mg/L", methodBands.magnesium);
 
@@ -1186,6 +1186,25 @@ export function buildStoredTargetProfile(
     description: description || "",
     brewMethod: brewMethod,
   };
+}
+
+/**
+ * Carry the fields an edit to the numbers must not change from the saved
+ * profile onto its rebuilt copy: sharing, attribution, tags and roast.
+ * buildTargetRow (sync.ts) writes every one of them to the account and fills in
+ * a default for any that is missing, so a field left out here is lost for good.
+ */
+export function keepProfileMetadata(
+  profile: TargetProfile,
+  original: TargetProfile | null | undefined,
+): TargetProfile {
+  if (!original) return profile;
+  if (original.isPublic) profile.isPublic = true;
+  if (original.creatorDisplayName) profile.creatorDisplayName = original.creatorDisplayName;
+  if (original.tags) profile.tags = original.tags;
+  if (original.roast) profile.roast = original.roast;
+  if ("creatorUserId" in original) profile.creatorUserId = original.creatorUserId;
+  return profile;
 }
 
 /**

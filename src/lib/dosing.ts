@@ -346,20 +346,20 @@ export function computeDoses(input: DosingInput): DosingResult {
     if ((residualIons.calcium || 0) < -OVERSHOOT_TOL) {
       const achieved = Math.round(targetCaMgL - (residualIons.calcium || 0));
       result.warnings.push(
-        `Source water + Recipe Concentrate already exceed the target for Calcium (${achieved} vs ${targetCaMgL} mg/L).`,
+        `Starting water + Recipe Concentrate already exceed the target for Calcium (${achieved} vs ${targetCaMgL} mg/L).`,
       );
     }
     if ((residualIons.magnesium || 0) < -OVERSHOOT_TOL) {
       const achieved = Math.round(targetMgMgL - (residualIons.magnesium || 0));
       result.warnings.push(
-        `Source water + Recipe Concentrate already exceed the target for Magnesium (${achieved} vs ${targetMgMgL} mg/L).`,
+        `Starting water + Recipe Concentrate already exceed the target for Magnesium (${achieved} vs ${targetMgMgL} mg/L).`,
       );
     }
     const alkResidAsCaCO3 = (residualIons.bicarbonate || 0) * HCO3_TO_CACO3;
     if (alkResidAsCaCO3 < -OVERSHOOT_TOL) {
       const achieved = Math.round(targetAlkAsCaCO3 - alkResidAsCaCO3);
       result.warnings.push(
-        `Source water + Recipe Concentrate already exceed the target for Alkalinity (${achieved} vs ${targetAlkAsCaCO3} mg/L as CaCO₃).`,
+        `Starting water + Recipe Concentrate already exceed the target for Alkalinity (${achieved} vs ${targetAlkAsCaCO3} mg/L as CaCO₃).`,
       );
     }
 
@@ -410,15 +410,15 @@ export function computeDoses(input: DosingInput): DosingResult {
   }
   if (rawDeltaCa < 0)
     warnings.push(
-      `Your source water already exceeds the target for Calcium (${sourceWater.calcium || 0} vs ${targetCaMgL} mg/L).`,
+      `Your starting water already exceeds the target for Calcium (${sourceWater.calcium || 0} vs ${targetCaMgL} mg/L).`,
     );
   if (rawDeltaMg < 0)
     warnings.push(
-      `Your source water already exceeds the target for Magnesium (${sourceWater.magnesium || 0} vs ${targetMgMgL} mg/L).`,
+      `Your starting water already exceeds the target for Magnesium (${sourceWater.magnesium || 0} vs ${targetMgMgL} mg/L).`,
     );
   if (rawDeltaAlk < 0)
     warnings.push(
-      `Your source water already exceeds the target for Alkalinity (${Math.round(sourceAlkAsCaCO3)} vs ${targetAlkAsCaCO3} mg/L as CaCO₃).`,
+      `Your starting water already exceeds the target for Alkalinity (${Math.round(sourceAlkAsCaCO3)} vs ${targetAlkAsCaCO3} mg/L as CaCO₃).`,
     );
   if (mgSourceIds.length === 0 && deltaMg > 0)
     warnings.push("You need an enabled magnesium source (Epsom Salt or Magnesium Chloride).");
@@ -463,7 +463,7 @@ export function computeDoses(input: DosingInput): DosingResult {
       const usedTarget = usedSodium ? targetNa : targetK;
       const reason =
         unusedTarget > 0
-          ? "your source water already meets the " + unusedIon + " target"
+          ? "your starting water already meets the " + unusedIon + " target"
           : usedTarget > 0
             ? "the target profile only calls for " + (usedSodium ? "sodium" : "potassium")
             : "the target profile has no Na/K targets to guide the split";

@@ -23,24 +23,22 @@
       </div>
       <p class="hint">Select your starting water profile used across pages. If using distilled or RO water, leave everything at 0.</p>
       <div class="source-presets" id="source-presets">
-        <!-- Populated by JS. The estimate-open button below is preserved across
-             re-renders by renderSourcePresetButtons in source-water-ui.js. -->
+        <!-- Populated by JS. The estimate button and the form it opens are kept
+             across re-renders by renderSourcePresetButtons in source-water-ui.ts. -->
         <button type="button" id="estimate-open-btn" class="preset-btn" data-action="estimate" hidden>Estimate from my ZIP</button>
-      </div>
-      <!-- BEGIN estimate-water (allowlisted; see estimate-water-ui.js) -->
-      <div id="estimate-water-card" class="estimate-water-card" hidden>
-        <div id="estimate-form" class="estimate-water-form" hidden>
-          <label for="estimate-zip" class="visually-hidden">ZIP code (5 digits)</label>
-          <input type="text" id="estimate-zip" placeholder="ZIP (5 digits)" inputmode="numeric" maxlength="5" autocomplete="postal-code">
-          <label for="estimate-provider" class="visually-hidden">Water provider</label>
-          <input type="text" id="estimate-provider" placeholder="Water provider (e.g. SFPUC)" maxlength="120">
-          <button type="button" id="estimate-submit-btn" class="preset-btn">Estimate</button>
-          <button type="button" id="estimate-cancel-btn" class="preset-btn">Cancel</button>
+        <div id="estimate-water-card" class="estimate-water-card" hidden>
+          <div id="estimate-form" class="estimate-water-form" hidden>
+            <label for="estimate-zip" class="visually-hidden">ZIP code (5 digits)</label>
+            <input type="text" id="estimate-zip" placeholder="ZIP (5 digits)" inputmode="numeric" maxlength="5" autocomplete="postal-code">
+            <label for="estimate-provider" class="visually-hidden">Water provider</label>
+            <input type="text" id="estimate-provider" placeholder="Water provider (e.g. SFPUC)" maxlength="120">
+            <button type="button" id="estimate-submit-btn" class="preset-btn">Estimate</button>
+            <button type="button" id="estimate-cancel-btn" class="preset-btn">Cancel</button>
+          </div>
+          <div id="estimate-status" class="estimate-water-status hint" aria-live="polite"></div>
+          <div id="estimate-last-result" class="estimate-water-last-result hint" hidden></div>
         </div>
-        <div id="estimate-status" class="estimate-water-status hint" aria-live="polite"></div>
-        <div id="estimate-last-result" class="estimate-water-last-result hint" hidden></div>
       </div>
-      <!-- END estimate-water -->
       <div class="restore-bar" id="restore-source-bar" style="display:none;">
         <span>Some built-in presets were deleted.</span>
         <a href="#" id="restore-source-defaults">Restore defaults</a>
@@ -172,13 +170,13 @@
         <div class="metric highlight metric-box">
           <span class="metric-label">GH</span>
           <span class="metric-value" id="ppm-gh">0</span>
-          <span class="metric-unit">mg/L as CaCO3</span>
+          <span class="metric-unit">mg/L as CaCO₃</span>
           <span class="metric-delta" id="delta-ppm-gh" aria-live="polite">-</span>
         </div>
         <div class="metric highlight metric-box">
           <span class="metric-label">KH</span>
           <span class="metric-value" id="ppm-kh">0</span>
-          <span class="metric-unit">mg/L as CaCO3</span>
+          <span class="metric-unit">mg/L as CaCO₃</span>
           <span class="metric-delta" id="delta-ppm-kh" aria-live="polite">-</span>
         </div>
         <div class="metric highlight metric-box">
@@ -232,10 +230,11 @@
           <span class="result-unit">mg/L</span>
           <span class="result-delta" id="delta-ppm-bicarbonate" aria-live="polite">-</span>
         </div>
-        <div class="metric highlight metric-box result-ratio-cell advanced-only sulfate-row-item">
-          <span class="metric-label">SO₄:Cl</span>
-          <span class="metric-value" id="ratio-display">-</span>
-          <span class="metric-delta" id="delta-ratio-display" aria-live="polite">-</span>
+        <div class="result-cell advanced-only sulfate-row-item">
+          <span class="result-label">SO₄:Cl</span>
+          <span class="result-ppm" id="ratio-display">-</span>
+          <span class="result-unit">ratio</span>
+          <span class="result-delta" id="delta-ratio-display" aria-live="polite">-</span>
         </div>
       </div>
 
@@ -248,7 +247,7 @@
       </div>
       <div class="save-status" id="recipe-save-status" aria-live="polite"></div>
       <div class="range-guidance" id="recipe-range-warnings" aria-live="polite"></div>
-      <p class="hint">All deltas shown vs Source Water.</p>
+      <p class="hint">All deltas shown vs Starting Water.</p>
     </section>
   </main>
 
@@ -1264,7 +1263,7 @@
         setDeltaText(document.getElementById("delta-ppm-" + ion), val - (baseWater[ion] || 0), {
           metricName: ion.charAt(0).toUpperCase() + ion.slice(1),
           unit: "mg/L",
-          baselineLabel: "source water"
+          baselineLabel: "starting water"
         });
       });
       lastTotalIons = totalIons;
@@ -1277,18 +1276,18 @@
       document.getElementById("ppm-tds").textContent = Math.round(metrics.tds);
       setDeltaText(document.getElementById("delta-ppm-gh"), metrics.gh - baselineMetrics.gh, {
         metricName: "GH",
-        unit: "mg/L as CaCO3",
-        baselineLabel: "source water"
+        unit: "mg/L as CaCO₃",
+        baselineLabel: "starting water"
       });
       setDeltaText(document.getElementById("delta-ppm-kh"), metrics.kh - baselineMetrics.kh, {
         metricName: "KH",
-        unit: "mg/L as CaCO3",
-        baselineLabel: "source water"
+        unit: "mg/L as CaCO₃",
+        baselineLabel: "starting water"
       });
       setDeltaText(document.getElementById("delta-ppm-tds"), metrics.tds - baselineMetrics.tds, {
         metricName: "TDS",
         unit: "mg/L",
-        baselineLabel: "source water"
+        baselineLabel: "starting water"
       });
 
       // SO4:Cl ratio
@@ -1297,8 +1296,8 @@
       const baselineRatio = calculateSo4ClRatio(baseWater || {});
       setDeltaText(document.getElementById("delta-ratio-display"), (so4ToCl == null || baselineRatio == null) ? null : (so4ToCl - baselineRatio), {
         decimals: 2,
-        metricName: "SO4:Cl ratio",
-        baselineLabel: "source water"
+        metricName: "SO₄:Cl ratio",
+        baselineLabel: "starting water"
       });
 
       const rangeWarningsEl = document.getElementById("recipe-range-warnings");

@@ -54,6 +54,15 @@ investigation follows from this:
    drawing is suspended - without the fallback, splash and page would
    deadlock waiting on each other. In that case the fallback, not a paint, is
    what starts the hide.
+3. `android/app/src/main/java/com/cafelytic/app/MainActivity.java` ->
+   `coverPageUntilPainted()` (Android 12+, added 2026-12-23): between the
+   release of the first draw and the start of the 200ms fade, the system hands
+   the splash over to the app, and the finished page showed for about 50-80 ms,
+   so the splash seemed to flash back over it. A native copy of the splash (same
+   color, icon and size) now lies on top of the page through that handover and
+   fades out once the WebView has painted. Setting `launchFadeOutDuration: 0`
+   is not a fix: the splash then leaves to an empty page, because the WebView
+   cannot paint while the first draw is held.
 
 Load-time impact: none on a slow cold start, where the hide fires at the same
 first paint that revealed the UI before (or 250 ms after the module ran, when

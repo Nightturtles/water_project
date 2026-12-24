@@ -22,7 +22,7 @@ const NETWORK_ERROR_RE =
 // PGRST `code`; a dropped fetch has an empty `code` and one of the messages
 // above. Anything with a real `code` is a genuine error, never a network blip —
 // so an RLS denial ("42501") or constraint violation is always reported.
-function looksLikeNetworkError(err: unknown): boolean {
+export function looksLikeNetworkError(err: unknown): boolean {
   if (typeof err === "string") return NETWORK_ERROR_RE.test(err);
   if (!err || typeof err !== "object") return false;
   const e = err as { code?: unknown; message?: unknown };

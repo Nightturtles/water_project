@@ -5,7 +5,7 @@
 // the existing #src-* inputs so the rest of the source-water pipeline
 // (debouncedSave + cloud sync + onChanged) takes over.
 //
-// Auth model: feature is GA. The card renders for every page that hosts
+// Auth model: feature is GA. The button shows on every page that hosts
 // it; applyAuthGate (ui-shared.ts) visually locks the open button for
 // anonymous users and opens the login modal on click. The Edge Function
 // enforces JWT auth and a per-user daily quota of 5 actual Anthropic
@@ -269,11 +269,18 @@ function initEstimateWaterUI(): void {
 
   if (!openBtn || !form || !zipInput || !providerInput || !submitBtn || !cancelBtn) return;
 
+  // The card is a row of the preset list, so it takes no space while there is
+  // nothing in it. Call after anything that shows or hides a part of it.
+  function syncCardVisibility(): void {
+    card!.hidden = form!.hidden && !statusEl?.textContent && (lastResultEl?.hidden ?? true);
+  }
+
   function setStatus(message: string, severity?: string): void {
     if (!statusEl) return;
     statusEl.textContent = message || "";
     statusEl.classList.toggle("error", severity === "error");
     statusEl.classList.toggle("hint", severity !== "error");
+    syncCardVisibility();
   }
 
   function showLastResult(result: EstimateCacheEntry, zip: string, provider: string): void {
@@ -298,6 +305,7 @@ function initEstimateWaterUI(): void {
     lastResultEl.appendChild(meta);
     lastResultEl.appendChild(document.createTextNode(" "));
     lastResultEl.appendChild(reEstimate);
+    syncCardVisibility();
   }
 
   function openForm(): void {
@@ -319,6 +327,7 @@ function initEstimateWaterUI(): void {
     }
     form!.hidden = true;
     openBtn!.hidden = false;
+    syncCardVisibility();
     // Intentionally do NOT clear status here — submitEstimate sets a
     // success message right before closing the form and the user needs
     // to see it. Explicit clears live with the caller (cancel button,
@@ -433,13 +442,12 @@ function initEstimateWaterUI(): void {
     }
   });
 
-  // Show the card to everyone (the feature is GA). applyAuthGate visually
+  // Show the button to everyone (the feature is GA). applyAuthGate visually
   // locks the open button for anonymous users and opens the login modal on
   // click, matching how the rest of the site gates auth-required actions
   // (see ui-shared.ts). The server is the real boundary — even if a user
   // bypasses the gate, the function 401s without a valid JWT and enforces
   // the per-user daily cap via the increment_estimate_water_quota RPC.
-  card.hidden = false;
   openBtn.hidden = false;
   if (typeof window.applyAuthGate === "function") {
     window.applyAuthGate(openBtn, { reason: "estimate-water" });

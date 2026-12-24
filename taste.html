@@ -202,13 +202,13 @@
         <div class="metric highlight metric-box">
           <span class="metric-label">GH</span>
           <span class="metric-value" id="res-gh">--</span>
-          <span class="metric-unit">mg/L as CaCO3</span>
+          <span class="metric-unit">mg/L as CaCO₃</span>
           <span class="metric-delta" id="delta-res-gh" aria-live="polite">-</span>
         </div>
         <div class="metric highlight metric-box">
           <span class="metric-label">KH</span>
           <span class="metric-value" id="res-kh">--</span>
-          <span class="metric-unit">mg/L as CaCO3</span>
+          <span class="metric-unit">mg/L as CaCO₃</span>
           <span class="metric-delta" id="delta-res-kh" aria-live="polite">-</span>
         </div>
         <div class="metric highlight metric-box">
@@ -262,10 +262,11 @@
           <span class="result-unit">mg/L</span>
           <span class="result-delta" id="delta-bicarbonate" aria-live="polite">-</span>
         </div>
-        <div class="metric highlight metric-box result-ratio-cell advanced-only sulfate-row-item">
-          <span class="metric-label">SO₄:Cl</span>
-          <span class="metric-value" id="res-so4cl">-</span>
-          <span class="metric-delta" id="delta-res-so4cl" aria-live="polite">-</span>
+        <div class="result-cell advanced-only sulfate-row-item">
+          <span class="result-label">SO₄:Cl</span>
+          <span class="result-ppm" id="res-so4cl">-</span>
+          <span class="result-unit">ratio</span>
+          <span class="result-delta" id="delta-res-so4cl" aria-live="polite">-</span>
         </div>
       </div>
 
@@ -657,12 +658,12 @@
       document.getElementById("res-tds").textContent = Math.round(metrics.tds);
       setDeltaText(document.getElementById("delta-res-gh"), metrics.gh - baselineMetrics.gh, {
         metricName: "GH",
-        unit: "mg/L as CaCO3",
+        unit: "mg/L as CaCO₃",
         baselineLabel: "current water profile"
       });
       setDeltaText(document.getElementById("delta-res-kh"), metrics.kh - baselineMetrics.kh, {
         metricName: "KH",
-        unit: "mg/L as CaCO3",
+        unit: "mg/L as CaCO₃",
         baselineLabel: "current water profile"
       });
       setDeltaText(document.getElementById("delta-res-tds"), metrics.tds - baselineMetrics.tds, {
@@ -676,7 +677,7 @@
       const baselineRatio = calculateSo4ClRatio(base);
       setDeltaText(document.getElementById("delta-res-so4cl"), (so4ToCl == null || baselineRatio == null) ? null : (so4ToCl - baselineRatio), {
         decimals: 2,
-        metricName: "SO4:Cl ratio",
+        metricName: "SO₄:Cl ratio",
         baselineLabel: "current water profile"
       });
 
@@ -783,8 +784,11 @@
     const currentUpdateBtn = document.getElementById("current-update-btn");
     const currentDeleteBtn = document.getElementById("current-delete-btn");
     if (typeof window.applyAuthGate === "function") {
+      // Edit mode puts a delete button on every card, so the toggle is gated too
+      // (as on the Calculator): signed out, a confirmed delete changed nothing.
+      if (tasteEditModeBtn) window.applyAuthGate(tasteEditModeBtn, { reason: "edit-profiles" });
       if (currentUpdateBtn) window.applyAuthGate(currentUpdateBtn, { reason: "save-profile" });
-      if (currentDeleteBtn) window.applyAuthGate(currentDeleteBtn, { reason: "save-profile" });
+      if (currentDeleteBtn) window.applyAuthGate(currentDeleteBtn, { reason: "edit-profiles" });
     }
 
     function updateCurrentProfileNameError() {
@@ -854,11 +858,7 @@
       showConfirm("Are you sure you want to change this profile?", () => {
         const ions = getCurrentProfileIons();
         var profile = buildStoredTargetProfile(existing.label, ions, existing.description || "", { brewMethod: activeBrewMethod });
-        // Preserve library sharing / attribution fields
-        if (existing.isPublic) profile.isPublic = true;
-        if (existing.creatorDisplayName) profile.creatorDisplayName = existing.creatorDisplayName;
-        if (existing.tags) profile.tags = existing.tags;
-        if ("creatorUserId" in existing) profile.creatorUserId = existing.creatorUserId;
+        keepProfileMetadata(profile, existing);
         profiles[targetKey] = profile;
         if (!saveCustomTargetProfiles(profiles)) {
           showCurrentSaveStatus("Storage full; could not save.", true);
@@ -919,7 +919,8 @@
         isTasteEditMode = !isTasteEditMode;
         const activeBtn = tastePresetsContainer.querySelector("[data-preset].active");
         const activeKey = activeBtn ? activeBtn.dataset.preset : null;
-        renderTastePresets(activeKey, { resetSliders: false });
+        // Turning editing on or off picks no preset, so nothing is saved.
+        renderTastePresets(activeKey, { resetSliders: false, persist: false });
         updateTasteModeUI();
       });
     }

@@ -538,7 +538,7 @@
     function renderStockMineralRowsHtml(spec) {
       const minerals = Array.isArray(spec.minerals) ? spec.minerals : [];
       if (minerals.length === 0) {
-        return '<p class="hint stock-pane-empty">No minerals yet. Click "+ Add mineral" below.</p>';
+        return '<p class="hint stock-pane-empty">No minerals yet. Tap "+ Add mineral" below.</p>';
       }
       let html = "";
       minerals.forEach((entry, idx) => {
@@ -734,7 +734,7 @@
       if (slugs.length === 0) {
         const empty = document.createElement("p");
         empty.className = "stock-empty-hint";
-        empty.textContent = 'No recipe concentrates yet. Click "+ Create Concentrate" to add one.';
+        empty.textContent = 'No recipe concentrates yet. Tap "+ Create Concentrate" to add one.';
         stockListEl.appendChild(empty);
         return;
       }
@@ -920,7 +920,7 @@
             if (!m) return;
             const librarySlug = m[1];
             if (typeof getPublicRecipesSync !== "function") {
-              alert("Recipe library failed to load. Please reload the page and try again.");
+              showNotice("Recipe library failed to load. Please reload the page and try again.");
               return;
             }
             const recipes = getPublicRecipesSync();
@@ -929,7 +929,7 @@
               librarySlug,
             );
             if (!row || !row.stockFormula) {
-              alert('No library entry found for slug "' + librarySlug + '".');
+              showNotice('No library entry found for slug "' + librarySlug + '".');
               return;
             }
             specs[slug] = {
@@ -969,7 +969,7 @@
             if (!m) return;
             const recipeSlug = m[1];
             if (typeof deriveStockFormulaFromTarget !== "function") {
-              alert("Recipe Concentrate derivation is unavailable. Please reload the page and try again.");
+              showNotice("Recipe Concentrate derivation is unavailable. Please reload the page and try again.");
               return;
             }
             // Resolve the source recipe: the user's own preset stack first
@@ -986,7 +986,7 @@
               recipe = findLibraryRowBySlug(getPublicRecipesSync(), recipeSlug);
             }
             if (!recipe) {
-              alert('No recipe found for slug "' + recipeSlug + '". It may have been deleted.');
+              showNotice('No recipe found for slug "' + recipeSlug + '". It may have been deleted.');
               return;
             }
             const derived = deriveStockFormulaFromTarget(recipe);
@@ -1091,7 +1091,7 @@
 
     function buildStockNewMineralListHtml() {
       if (stockNewMinerals.length === 0) {
-        return '<p class="hint stock-pane-empty">No minerals yet. Click "+ Add mineral" below.</p>';
+        return '<p class="hint stock-pane-empty">No minerals yet. Tap "+ Add mineral" below.</p>';
       }
       return stockNewMinerals
         .map(
@@ -1462,7 +1462,7 @@
           // hash, so only one can be set per save.
           const ds = (stockNewForm && stockNewForm.dataset) || {};
           if (ds.importSlug && Object.prototype.hasOwnProperty.call(specs, ds.importSlug)) {
-            showStockNewError("This library stock is already in your pantry.");
+            showStockNewError("You already have this library concentrate.");
             return;
           }
           // Import path uses the library slug verbatim so the recipe card's

@@ -45,7 +45,9 @@ const config: CapacitorConfig = {
       launchAutoHide: true,
       // Android 12+ ignores hide()'s fadeOutDuration for the launch splash;
       // the exit fade comes from this option instead. Matches the 200ms
-      // fade hideSplashAfterPaint() requests on iOS.
+      // fade hideSplashAfterPaint() requests on iOS. The page would show for
+      // a moment just before this fade starts; coverPageUntilPainted() in
+      // MainActivity.java hides that.
       launchFadeOutDuration: 200,
       backgroundColor: "#fafaf7",
       // CENTER_CROP scales the 2732x2732 splash PNG to fill the screen

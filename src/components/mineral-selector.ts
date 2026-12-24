@@ -480,7 +480,7 @@ function renderStockContentInto(targetEl: HTMLElement): void {
   if (stockIds.length === 0) {
     const empty = document.createElement("p");
     empty.className = "hint mineral-selector-empty";
-    empty.textContent = 'No recipe concentrates yet. Click "+ Create Concentrate" to add one.';
+    empty.textContent = 'No recipe concentrates yet. Tap "+ Create Concentrate" to add one.';
     targetEl.appendChild(empty);
     return;
   }
