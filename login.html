@@ -175,21 +175,27 @@
       try {
         if (mode === 'signin') {
           const { error } = await window.signInWithEmail(email, password);
-          if (error) { showError(error.message); return; }
+          if (error) { showError(window.authErrorMessage(error)); return; }
           window.location.href = afterSignInUrl();
         } else if (mode === 'signup') {
           const { error } = await window.signUpWithEmail(email, password);
-          if (error) { showError(error.message); return; }
+          if (error) { showError(window.authErrorMessage(error)); return; }
           setMode('signin');
           showSuccess('Check your email to confirm your account, then sign in.');
         } else {
           const { error } = await window.resetPasswordForEmail(email);
+          // A refusal from the server stays out of the UI (it could reveal which
+          // emails have accounts); a request that never got there does not.
+          if (error && window.isAuthConnectionError(error)) {
+            showError(window.authErrorMessage(error));
+            return;
+          }
           if (error) console.warn('reset request error (suppressed from UI):', error);
           showSuccess("If an account exists for that email, we've sent a reset link.");
         }
       } catch (e) {
         console.error('Submit handler error:', e);
-        showError(e.message || 'Something went wrong. Please try again.');
+        showError(window.authErrorMessage(e));
       } finally {
         submitBtn.disabled = false;
       }
@@ -201,12 +207,12 @@
       try {
         const { error } = await signInWithGoogle();
         if (error) {
-          showError(error.message);
+          showError(window.authErrorMessage(error));
           googleBtn.disabled = false;
         }
         // On success, OAuth redirect happens automatically
       } catch (err) {
-        showError('Something went wrong. Please try again.');
+        showError(window.authErrorMessage(err));
         googleBtn.disabled = false;
       }
     });
@@ -217,12 +223,12 @@
       try {
         const { error } = await signInWithApple();
         if (error) {
-          showError(error.message);
+          showError(window.authErrorMessage(error));
           appleBtn.disabled = false;
         }
         // On success, OAuth redirect happens automatically
       } catch (err) {
-        showError('Something went wrong. Please try again.');
+        showError(window.authErrorMessage(err));
         appleBtn.disabled = false;
       }
     });

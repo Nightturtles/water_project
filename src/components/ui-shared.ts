@@ -198,6 +198,8 @@ export interface ShowConfirmOptions {
   // Enter or Space takes the safe choice. For confirms whose Yes discards
   // something and that can appear without the user expecting them.
   focusNo?: boolean;
+  // Show only the Yes button: something to read, not to answer (showNotice).
+  hideNo?: boolean;
 }
 
 function ensureConfirmOverlay(): HTMLElement {
@@ -244,6 +246,7 @@ export function showConfirm(
   // doesn't bleed into the next.
   yesBtn.textContent = options?.yesLabel || "Yes";
   noBtn.textContent = options?.noLabel || "No";
+  noBtn.hidden = !!options?.hideNo;
   yesBtn.disabled = false;
 
   // Optional type-to-confirm input. Inserted between the message and the
@@ -335,7 +338,8 @@ export function showConfirm(
     }
     if (e.key === "Tab") {
       e.stopImmediatePropagation();
-      const focusable: HTMLElement[] = input ? [input, yesBtn, noBtn] : [yesBtn, noBtn];
+      const focusable: HTMLElement[] = options?.hideNo ? [yesBtn] : [yesBtn, noBtn];
+      if (input) focusable.unshift(input);
       const idx = focusable.indexOf(document.activeElement as HTMLElement);
       if (e.shiftKey) {
         e.preventDefault();
@@ -356,6 +360,12 @@ export function showConfirm(
   noBtn.addEventListener("click", noHandler);
   window.addEventListener("keydown", keyHandler, true);
   overlay.addEventListener("click", overlayClickHandler);
+}
+
+// A message with an OK button, in the app's own dialog instead of the browser's
+// alert(), which the native apps draw as an unstyled system popup.
+export function showNotice(message: string): void {
+  showConfirm(message, () => {}, { yesLabel: "OK", hideNo: true });
 }
 
 // --- Current user id cache ---
@@ -1007,7 +1017,7 @@ function confirmAndDeleteAccount(userEmail: string): void {
         if (error) throw error;
       } catch (err) {
         console.warn("[auth] delete_account RPC failed:", err);
-        alert(
+        showNotice(
           "Could not delete your account: " +
             ((err as { message?: string })?.message || "unknown error") +
             ". Please try again or contact info@cafelytic.com.",
@@ -1292,6 +1302,29 @@ async function _buildSheetAccount(container: HTMLElement, currentPage: string): 
 // build time) so it is there in the first frame of every page; this wires its
 // taps and builds the sheet. Called only inside the Capacitor shell (gated by
 // isNativeApp() in the DOMContentLoaded init).
+// Android app: the on-screen keyboard shrinks the page, and the bottom bar,
+// fixed to the page's bottom edge, rides up on top of it and takes a tenth of
+// what is left. Puts keyboard-open on <html> while a text field has the focus
+// and the page is clearly shorter than it was at this width; style.css hides
+// the bar and gives the open dialog the room. (iOS draws the keyboard over the
+// page, bar included.)
+function trackKeyboard(): void {
+  let width = window.innerWidth;
+  let fullHeight = window.innerHeight;
+  window.addEventListener("resize", () => {
+    if (window.innerWidth !== width) {
+      width = window.innerWidth;
+      fullHeight = 0;
+    }
+    fullHeight = Math.max(fullHeight, window.innerHeight);
+    const typing = !!document.activeElement?.matches("input, textarea");
+    document.documentElement.classList.toggle(
+      "keyboard-open",
+      typing && fullHeight - window.innerHeight > 150,
+    );
+  });
+}
+
 function injectBottomNav(): void {
   const bar = document.querySelector<HTMLElement>("nav.bottom-nav");
   if (!bar) return;
@@ -1348,6 +1381,7 @@ function injectBottomNav(): void {
       prerender: [{ where: { selector_matches: "a.bottom-nav__tab" }, eagerness: "conservative" }],
     });
     document.head.appendChild(rules);
+    trackKeyboard();
   }
 
   window.addEventListener("pageshow", (e) => {
@@ -1652,6 +1686,7 @@ if (typeof window !== "undefined") {
     initSourcePresetSelect,
     renderSourceWaterTags,
     showConfirm,
+    showNotice,
     primeCurrentUserId,
     getCurrentUserIdSync,
     isUserTheCreator,

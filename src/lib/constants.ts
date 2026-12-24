@@ -583,6 +583,9 @@ export const LOTUS_CONCENTRATE_IDS: readonly string[] = BRAND_CONCENTRATE_IDS.fi
 // Ca 4) by more than one 0.01 g rounding step can take off at everyday volumes.
 // At 10 and 4 the app's own default recipe was flagged or not depending on how
 // its doses happened to round (tests/dosing.test.ts).
+// Filter magnesium has no warnMin, as espresso calcium has none: the starter
+// recipe Light & Bright is a calcium-only water, and warned about itself. Water
+// with too little of both is still flagged, by GH.
 export const WATER_PROFILE_RANGE_BANDS: Record<"filter" | "espresso", BrewMethodRangeBands> = {
   filter: {
     tds: {
@@ -618,9 +621,9 @@ export const WATER_PROFILE_RANGE_BANDS: Record<"filter" | "espresso", BrewMethod
       dangerMax: 160,
     },
     magnesium: {
-      preferredMin: 2,
+      preferredMin: 0,
       preferredMax: 40,
-      warnMin: 1,
+      warnMin: null,
       warnMax: 55,
       dangerMin: null,
       dangerMax: 75,

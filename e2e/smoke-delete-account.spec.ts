@@ -280,21 +280,16 @@ test.describe("smoke-delete-account — UI flow + RPC wiring", () => {
   test("RPC failure surfaces the error and leaves the user signed in", async ({ page }) => {
     await stubAuthenticated(page, { rpcResult: { error: { message: "boom" } } });
 
-    // Capture the alert() that the failure path surfaces
-    const dialogs: string[] = [];
-    page.on("dialog", (d) => {
-      dialogs.push(d.message());
-      void d.dismiss();
-    });
-
     await page.goto("/minerals.html");
     await page.locator("#delete-account-btn").click();
     await page.locator(".confirm-input").fill(TEST_EMAIL);
     await page.locator("#confirm-yes").click();
 
-    // Wait a tick for the alert + state to settle, then assert
-    await expect.poll(() => dialogs.length).toBeGreaterThan(0);
-    expect(dialogs[0]).toContain("boom");
+    // The failure shows in the app's own dialog, with nothing to answer: only OK.
+    await expect(page.locator("#confirm-message")).toContainText("boom");
+    await expect(page.locator("#confirm-no")).toBeHidden();
+    await page.locator("#confirm-yes").click();
+    await expect(page.locator("#confirm-overlay")).toBeHidden();
 
     // Still on minerals.html, still showing the nav-auth as authenticated
     await expect(page.locator(".nav-auth-email")).toHaveText(TEST_EMAIL);

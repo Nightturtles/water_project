@@ -1,5 +1,6 @@
 package com.cafelytic.app;
 
+import android.content.res.Configuration;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.Gravity;
@@ -35,6 +36,16 @@ public class MainActivity extends BridgeActivity {
                 WebSettingsCompat.SPECULATIVE_LOADING_PRERENDER_ENABLED
             );
         }
+    }
+
+    // A WebView reads the system text size once, when it is made. The activity
+    // stays alive when that setting changes (configChanges in the manifest), so
+    // pass the new size on, in percent as the WebView does.
+    @Override
+    public void onConfigurationChanged(Configuration newConfig) {
+        super.onConfigurationChanged(newConfig);
+        if (bridge == null) return;
+        bridge.getWebView().getSettings().setTextZoom(Math.round(100 * newConfig.fontScale));
     }
 
     // On Android 12+ the launch splash holds back this window's first draw until

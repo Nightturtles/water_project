@@ -363,8 +363,10 @@ function showLibraryPicker(options?: ShowLibraryPickerOptions): void {
 
   overlay.style.display = "flex";
   if (window.lockBodyScroll) window.lockBodyScroll("library-picker");
-  // Auto-focus the search input — better UX given the new affordance.
-  searchInput.focus();
+  // Auto-focus the search input, except on touch: there it brings up the
+  // keyboard, which covers half of the recipes before anyone asked to search.
+  if (window.matchMedia("(pointer: coarse)").matches) (closeBtn as HTMLElement).focus();
+  else searchInput.focus();
 
   if (typeof window.fetchPublicRecipes === "function") {
     window

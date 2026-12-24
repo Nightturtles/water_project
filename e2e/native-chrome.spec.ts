@@ -107,6 +107,39 @@ test.describe("native app chrome is in the first frame", () => {
     expect(logo.y + logo.height).toBeLessThanOrEqual(strip.y + strip.height);
   });
 
+  // The WebView gets shorter while Android's keyboard is up (trackKeyboard in
+  // src/components/ui-shared.ts); a smaller viewport stands in for that.
+  test("android: the bottom bar and the picker's filters make room for the keyboard", async ({
+    context,
+    page,
+  }) => {
+    await forceNative(context, "android");
+    const full = { width: 412, height: 860 };
+    const withKeyboard = { width: 412, height: 520 };
+    await page.setViewportSize(full);
+    await page.goto("/taste.html");
+    const bar = page.locator("nav.bottom-nav");
+    await expect(bar).toBeVisible();
+
+    // Shorter with nothing being typed (split screen) is not a keyboard.
+    await page.setViewportSize(withKeyboard);
+    await expect(page.locator("html")).not.toHaveClass(/keyboard-open/);
+    await expect(bar).toBeVisible();
+    await page.setViewportSize(full);
+
+    await page.evaluate(() => window.showLibraryPicker!({ brewMethod: "filter", onAdd() {} }));
+    const filters = page.locator(".library-picker-filters");
+    await expect(filters).toBeVisible();
+    await page.locator(".library-picker-search-input").focus();
+    await page.setViewportSize(withKeyboard);
+    await expect(bar).toBeHidden();
+    await expect(filters).toBeHidden();
+
+    await page.setViewportSize(full);
+    await expect(bar).toBeVisible();
+    await expect(filters).toBeVisible();
+  });
+
   // The App plugin fires "backbutton" on the document for each press of
   // Android's Back once the app listens for it (initBackButton in
   // src/lib/capacitor-bootstrap.ts).

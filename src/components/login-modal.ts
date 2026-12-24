@@ -15,13 +15,17 @@
 // (the bridge module imports this file as a side-effect). The original IIFE
 // wrapper is dropped — ES module scope already isolates internals.
 
+import { authErrorMessage, isAuthConnectionError } from "../lib/auth-errors";
 import { lockBodyScroll, unlockBodyScroll } from "./ui-shared";
 
 const REASON_HEADINGS: Record<string, string> = {
   save: "Sign in to save",
   "save-recipe": "Sign in to save this recipe",
   "save-profile": "Sign in to save this profile",
-  "save-stock": "Sign in to create a stock",
+  "save-stock": "Sign in to create a concentrate",
+  "edit-source-water": "Sign in to edit your starting water",
+  "edit-profiles": "Sign in to edit your profiles",
+  "estimate-water": "Sign in to estimate your water",
   publish: "Sign in to publish",
   bookmark: "Sign in to bookmark",
   default: "Sign in to Cafelytic",
@@ -191,7 +195,7 @@ function bindModalHandlers(root: HTMLElement): void {
       if (formMode === "signin") {
         const signinRes = await (window as any).signInWithEmail(email, password);
         if (signinRes && signinRes.error) {
-          showError(signinRes.error.message);
+          showError(authErrorMessage(signinRes.error));
           return;
         }
         // sync.ts's onAuthStateChange SIGNED_IN handler takes it from here
@@ -200,23 +204,28 @@ function bindModalHandlers(root: HTMLElement): void {
       } else if (formMode === "signup") {
         const signupRes = await (window as any).signUpWithEmail(email, password);
         if (signupRes && signupRes.error) {
-          showError(signupRes.error.message);
+          showError(authErrorMessage(signupRes.error));
           return;
         }
         setMode("signin");
         showSuccess("Check your email to confirm your account, then sign in.");
       } else {
-        // Match login.html: log errors but still show the generic success
-        // message so a failed request cannot be used to enumerate which
-        // email addresses have accounts.
+        // Match login.html: a refusal from the server is logged but still
+        // shows the generic success message, so it cannot be used to find out
+        // which email addresses have accounts. A request that never got there
+        // says nothing about the address, so that one is shown.
         const resetRes = await (window as any).resetPasswordForEmail(email);
         if (resetRes && resetRes.error) {
+          if (isAuthConnectionError(resetRes.error)) {
+            showError(authErrorMessage(resetRes.error));
+            return;
+          }
           console.warn("reset request error (suppressed from UI):", resetRes.error);
         }
         showSuccess("If an account exists for that email, we've sent a reset link.");
       }
-    } catch (err: any) {
-      showError((err && err.message) || "Something went wrong. Please try again.");
+    } catch (err) {
+      showError(authErrorMessage(err));
     } finally {
       submitBtn.disabled = false;
     }
@@ -228,12 +237,12 @@ function bindModalHandlers(root: HTMLElement): void {
     try {
       const res = await (window as any).signInWithGoogle();
       if (res && res.error) {
-        showError(res.error.message);
+        showError(authErrorMessage(res.error));
         googleBtn.disabled = false;
       }
       // Otherwise OAuth redirect takes over.
-    } catch (e) {
-      showError("Something went wrong. Please try again.");
+    } catch (err) {
+      showError(authErrorMessage(err));
       googleBtn.disabled = false;
     }
   });
@@ -244,12 +253,12 @@ function bindModalHandlers(root: HTMLElement): void {
     try {
       const res = await (window as any).signInWithApple();
       if (res && res.error) {
-        showError(res.error.message);
+        showError(authErrorMessage(res.error));
         appleBtn.disabled = false;
       }
       // Otherwise OAuth redirect takes over.
-    } catch (e) {
-      showError("Something went wrong. Please try again.");
+    } catch (err) {
+      showError(authErrorMessage(err));
       appleBtn.disabled = false;
     }
   });
@@ -272,10 +281,8 @@ function bindModalHandlers(root: HTMLElement): void {
   );
 
   // Expose a helper so openLoginModal can update the heading per "reason".
-  (root as any)._setHeading = function (reasonOrText?: string) {
-    const text =
-      REASON_HEADINGS[reasonOrText || ""] || reasonOrText || REASON_HEADINGS["default"] || "";
-    headingEl.textContent = text;
+  (root as any)._setHeading = function (reason?: string) {
+    headingEl.textContent = REASON_HEADINGS[reason || "default"] || REASON_HEADINGS["default"]!;
   };
   (root as any)._reset = function () {
     clearMessages();

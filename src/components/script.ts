@@ -126,7 +126,7 @@ function main(): void {
     // auto-saves dirty changes through persistTargetProfileEdits(); gate the
     // toggle so anonymous users see the modal instead of an opaque
     // "Storage full" error from the silent _setGated no-op.
-    if (targetEditModeBtn) window.applyAuthGate(targetEditModeBtn, { reason: "save-recipe" });
+    if (targetEditModeBtn) window.applyAuthGate(targetEditModeBtn, { reason: "edit-profiles" });
     if (targetSaveBtn) window.applyAuthGate(targetSaveBtn, { reason: "save-recipe" });
     if (targetSaveChangesBtn) window.applyAuthGate(targetSaveChangesBtn, { reason: "save-recipe" });
   }
@@ -512,7 +512,7 @@ function main(): void {
     const tags: Array<[string, number, string]> = [
       ["Ca", Math.round(ca), "mg/L"],
       ["Mg", Math.round(mg), "mg/L"],
-      ["Alkalinity", Math.round(alk), "mg/L as CaCO3"],
+      ["Alkalinity", Math.round(alk), "mg/L as CaCO₃"],
     ];
     if (isAdvancedMineralDisplayMode()) {
       tags.push(
@@ -666,6 +666,14 @@ function main(): void {
     return false;
   }
 
+  function switchToProfile(profileName: string): void {
+    activateProfile(profileName);
+    // Light haptic on the deliberate "switch profile" tap (native only — web
+    // call sites see window.cwHaptic as undefined and the optional chain
+    // no-ops).
+    if (typeof window.cwHaptic === "function") window.cwHaptic("light");
+  }
+
   // --- Event delegation for profile buttons ---
   profileButtonsContainer.addEventListener("click", (e) => {
     const target = e.target as HTMLElement;
@@ -696,14 +704,18 @@ function main(): void {
       typeof hasUnsavedTargetChanges === "function" &&
       hasUnsavedTargetChanges()
     ) {
-      if (!window.confirm("Discard unsaved changes?")) return;
-      clearTargetDraftIons(currentProfile);
+      const editedProfile = currentProfile;
+      showConfirm(
+        "Discard unsaved changes?",
+        () => {
+          clearTargetDraftIons(editedProfile);
+          switchToProfile(nextProfile);
+        },
+        { yesLabel: "Discard", noLabel: "Keep editing", focusNo: true },
+      );
+      return;
     }
-    activateProfile(nextProfile);
-    // Light haptic on the deliberate "switch profile" tap (native only — web
-    // call sites see window.cwHaptic as undefined and the optional chain
-    // no-ops).
-    if (typeof window.cwHaptic === "function") window.cwHaptic("light");
+    switchToProfile(nextProfile);
   });
 
   // Snapshot the current target inputs as an ion object. Used by the draft-
@@ -1199,8 +1211,8 @@ function main(): void {
       baselineMetrics && gh != null ? gh - baselineMetrics.gh : null,
       {
         metricName: "GH",
-        unit: "mg/L as CaCO3",
-        baselineLabel: "source water",
+        unit: "mg/L as CaCO₃",
+        baselineLabel: "starting water",
       },
     );
     setDeltaText(
@@ -1208,8 +1220,8 @@ function main(): void {
       baselineMetrics && kh != null ? kh - baselineMetrics.kh : null,
       {
         metricName: "KH",
-        unit: "mg/L as CaCO3",
-        baselineLabel: "source water",
+        unit: "mg/L as CaCO₃",
+        baselineLabel: "starting water",
       },
     );
     setDeltaText(
@@ -1218,7 +1230,7 @@ function main(): void {
       {
         metricName: "TDS",
         unit: "mg/L",
-        baselineLabel: "source water",
+        baselineLabel: "starting water",
       },
     );
     ION_FIELDS.forEach((ion) => {
@@ -1232,7 +1244,7 @@ function main(): void {
         {
           metricName: ion.charAt(0).toUpperCase() + ion.slice(1),
           unit: "mg/L",
-          baselineLabel: "source water",
+          baselineLabel: "starting water",
         },
       );
     });
@@ -1246,8 +1258,8 @@ function main(): void {
       !advancedMode || so4ToCl == null || baselineRatio == null ? null : so4ToCl - baselineRatio,
       {
         decimals: 2,
-        metricName: "SO4:Cl ratio",
-        baselineLabel: "source water",
+        metricName: "SO₄:Cl ratio",
+        baselineLabel: "starting water",
       },
     );
 

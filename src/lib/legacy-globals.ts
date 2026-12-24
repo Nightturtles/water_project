@@ -43,6 +43,8 @@ import "./html";
 import "./supabase-client";
 // Publishes window.takePostLoginRedirect for login.html's inline script.
 import "./post-login-redirect";
+// Publishes window.authErrorMessage for login.html and reset-password.html.
+import "./auth-errors";
 import "./capacitor-bootstrap";
 import * as storage from "./storage";
 import * as sync from "./sync";

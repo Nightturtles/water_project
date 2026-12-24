@@ -181,6 +181,10 @@ declare global {
     // Set by src/lib/post-login-redirect.ts; read by login.html's inline script
     // to return to the OAuth consent page after sign-in.
     takePostLoginRedirect?: () => string | null;
+    // auth-errors.ts: what a failed auth request tells the user, for the
+    // inline scripts on login.html and reset-password.html.
+    authErrorMessage?: (err: unknown) => string;
+    isAuthConnectionError?: (err: unknown) => boolean;
     // Stock concentrate editor modal, exposed from src/components/stock-editor.ts.
     // Opened from the mineral selector ("+ Create Concentrate" / edit pencil) and
     // from library recipe cards (import an authored stock formula, or derive one

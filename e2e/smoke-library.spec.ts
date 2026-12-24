@@ -1000,12 +1000,11 @@ test.describe("library.html — Wave D recipe browser", () => {
         },
       });
 
-      // confirmUnpublish routes through window.confirm — accept it.
-      page.on("dialog", (d) => d.accept());
-
       const ownedCard = page.locator('.rx-recipe-card[data-slug="fake-owned"]');
       await expect(ownedCard).toBeVisible();
       await ownedCard.locator(".rx-card-owner-btn").nth(1).click(); // Unpublish
+      await expect(page.locator("#confirm-message")).toContainText("Unpublish");
+      await page.locator("#confirm-yes").click();
 
       await expect
         .poll(() =>
@@ -1037,11 +1036,10 @@ test.describe("library.html — Wave D recipe browser", () => {
         },
       });
 
-      page.on("dialog", (d) => d.accept());
-
       const ownedCard = page.locator('.rx-recipe-card[data-slug="fake-owned"]');
       await expect(ownedCard).toBeVisible();
       await ownedCard.locator(".rx-card-owner-btn").nth(1).click();
+      await page.locator("#confirm-yes").click();
 
       // Unlike the edit path there's no clean synchronous post-write signal
       // here (the only DOM cue, optimistic card removal, is driven by a real
@@ -1194,22 +1192,16 @@ test.describe("library.html — Wave D recipe browser", () => {
         },
       });
 
-      const dialogs: string[] = [];
-      page.on("dialog", (d) => {
-        dialogs.push(d.type() + ": " + d.message());
-        void d.accept();
-      });
-
       const ownedCard = page.locator('.rx-recipe-card[data-slug="fake-owned"]');
       await expect(ownedCard).toBeVisible();
       await ctx.setOffline(true);
       await ownedCard.locator(".rx-card-owner-btn").nth(1).click(); // Unpublish
 
-      await expect.poll(() => dialogs.length).toBe(2);
-      expect(dialogs[0]).toContain("confirm: Unpublish");
-      expect(dialogs[1]).toContain(
-        "alert: Could not reach the server, so the recipe is still published",
+      await page.locator("#confirm-yes").click();
+      await expect(page.locator("#confirm-message")).toContainText(
+        "Could not reach the server, so the recipe is still published",
       );
+      await page.locator("#confirm-yes").click(); // OK
       await expect(ownedCard).toBeVisible();
       const mirror = (await readMirror(page)) as Record<string, { isPublic?: boolean }>;
       expect(mirror["fake-owned"]?.isPublic).toBe(true);

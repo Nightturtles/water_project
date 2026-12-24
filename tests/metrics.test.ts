@@ -142,9 +142,9 @@ describe("toStableBicarbonateFromAlkalinity", () => {
 
 describe("evaluateWaterProfileRanges — preset calibration", () => {
   // These cases pin the calibration: known recipes (SCA, RPavlis, Cafelytic
-  // Filter) must produce the expected severity profile. SCA and Cafelytic
-  // Filter sit cleanly within bands; RPavlis is an extreme recipe and must
-  // fire warn-tier findings (low GH/Ca/Mg) that explain why the water is
+  // Filter) must produce the expected severity profile. SCA, Cafelytic Filter
+  // and Light & Bright sit cleanly within bands; RPavlis is an extreme recipe
+  // and must fire warn-tier findings (low GH/Ca) that explain why the water is
   // unusual — never danger. No band finding may emit `info` (info tier was
   // removed for credibility).
   const noSources = { alkalinitySources: [], calciumSource: null, magnesiumSource: null };
@@ -155,7 +155,7 @@ describe("evaluateWaterProfileRanges — preset calibration", () => {
     expect(findings).toEqual([]);
   });
 
-  test("RPavlis (no Ca/Mg/SO4, K=39) fires three warns and zero dangers", () => {
+  test("RPavlis (no Ca/Mg/SO4, K=39) fires two warns and zero dangers", () => {
     const ions = { potassium: 39, bicarbonate: 60.9 };
     const { findings } = metrics.evaluateWaterProfileRanges(ions, noSources);
     const warns = findings.filter((f: any) => f.severity === "warn");
@@ -163,11 +163,29 @@ describe("evaluateWaterProfileRanges — preset calibration", () => {
       expect.arrayContaining([
         expect.stringMatching(/^GH is too low/),
         expect.stringMatching(/^Calcium is too low/),
-        expect.stringMatching(/^Magnesium is too low/),
       ]),
     );
-    expect(warns).toHaveLength(3);
+    expect(warns).toHaveLength(2);
     expect(findings.filter((f: any) => f.severity === "danger")).toEqual([]);
+  });
+
+  test("Light & Bright, a calcium-only starter recipe, does not warn about itself", () => {
+    const preset = constants.TARGET_PRESETS["lotus-light-bright"]!;
+    expect(preset.magnesium).toBe(0);
+    const { findings } = metrics.evaluateWaterProfileRanges(preset as any, {
+      ...noSources,
+      brewMethod: "filter",
+    });
+    expect(findings).toEqual([]);
+  });
+
+  test("filter water with almost no calcium or magnesium is still flagged, by GH", () => {
+    const ions = { calcium: 3, magnesium: 0, sodium: 9, chloride: 8, bicarbonate: 30 };
+    const { findings } = metrics.evaluateWaterProfileRanges(ions, {
+      ...noSources,
+      brewMethod: "filter",
+    });
+    expect(findings.some((f: any) => /^GH is too low/.test(f.message))).toBe(true);
   });
 
   test("Cafelytic Filter (Ca=7, Mg=18, KH=20) sits within all bands", () => {

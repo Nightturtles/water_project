@@ -471,7 +471,7 @@ function createSearchSection(getQ: () => string, onInput: (value: string) => voi
 
 interface FilterSummary {
   summary: HTMLDivElement;
-  sync: (matched: number, total: number, anyActive: boolean) => void;
+  sync: (countText: string, anyActive: boolean) => void;
 }
 
 function createFilterSummary(onClear: () => void): FilterSummary {
@@ -483,8 +483,8 @@ function createFilterSummary(onClear: () => void): FilterSummary {
   summary.appendChild(count);
   summary.appendChild(clear);
 
-  function sync(matched: number, total: number, anyActive: boolean) {
-    count.textContent = matched + " of " + total + " recipes";
+  function sync(countText: string, anyActive: boolean) {
+    count.textContent = countText;
     clear.hidden = !anyActive;
   }
 
@@ -1584,7 +1584,16 @@ function mountRecipeBrowser(root: HTMLElement | null): void {
     const isSaved =
       typeof window.isRecipeInMyProfiles === "function" ? window.isRecipeInMyProfiles : undefined;
     const filtered = window.applyFilters!(state, allRecipes, { isSaved: isSaved });
-    summary.sync(filtered.length, allRecipes.length, window.hasAnyActiveFilter!(state));
+    // No count until there is a catalog to count: a first open on a slow or
+    // missing connection read "0 of 0 recipes" until the fetch gave up.
+    summary.sync(
+      catalogLoaded
+        ? filtered.length + " of " + allRecipes.length + " recipes"
+        : loadFailed
+          ? ""
+          : "Loading recipes…",
+      window.hasAnyActiveFilter!(state),
+    );
     renderContent(contentRoot, filtered, catalogLoaded, contentHandlers, state.method, loadFailed);
   }
 

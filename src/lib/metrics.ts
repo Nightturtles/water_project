@@ -610,8 +610,8 @@ export function evaluateWaterProfileRanges(
   }
 
   addBandFindingFromConfig("TDS", metrics.tds, "mg/L", methodBands.tds);
-  addBandFindingFromConfig("KH", metrics.kh, "mg/L as CaCO3", methodBands.kh);
-  addBandFindingFromConfig("GH", metrics.gh, "mg/L as CaCO3", methodBands.gh);
+  addBandFindingFromConfig("KH", metrics.kh, "mg/L as CaCO₃", methodBands.kh);
+  addBandFindingFromConfig("GH", metrics.gh, "mg/L as CaCO₃", methodBands.gh);
   addBandFindingFromConfig("Calcium", normalized.calcium, "mg/L", methodBands.calcium);
   addBandFindingFromConfig("Magnesium", normalized.magnesium, "mg/L", methodBands.magnesium);
 

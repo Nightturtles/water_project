@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Nothing leaves the phone through Android's own backup. The app keeps the
+     sign-in and everything saved on the device in one WebView store, so there is
+     no part of it that could be backed up without the sign-in. Recipes in an
+     account come back when the user signs in, and the privacy page says that the
+     rest stays on the device. allowBackup="false" in the manifest turns off cloud
+     backup; from Android 12 a phone-to-phone transfer has to be excluded here. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="root" />
+        <exclude domain="file" />
+        <exclude domain="database" />
+        <exclude domain="sharedpref" />
+        <exclude domain="external" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="root" />
+        <exclude domain="file" />
+        <exclude domain="database" />
+        <exclude domain="sharedpref" />
+        <exclude domain="external" />
+    </device-transfer>
+</data-extraction-rules>
