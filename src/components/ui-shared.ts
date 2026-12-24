@@ -1297,21 +1297,20 @@ async function _buildSheetAccount(container: HTMLElement, currentPage: string): 
   }
 }
 
-// Native-only bottom tab bar + "More" bottom sheet. The bar itself is in the
-// page's HTML (partials/native-chrome.html, with the active tab marked at
-// build time) so it is there in the first frame of every page; this wires its
-// taps and builds the sheet. Called only inside the Capacitor shell (gated by
-// isNativeApp() in the DOMContentLoaded init).
 // Android app: the on-screen keyboard shrinks the page, and the bottom bar,
 // fixed to the page's bottom edge, rides up on top of it and takes a tenth of
 // what is left. Puts keyboard-open on <html> while a text field has the focus
 // and the page is clearly shorter than it was at this width; style.css hides
 // the bar and gives the open dialog the room. (iOS draws the keyboard over the
 // page, bar included.)
+// A page cannot tell the keyboard from a window made shorter (split screen), so
+// a resize while a field has the focus can be misread. That lasts until the
+// field loses the focus. The wait there lets a tap land, and the keyboard
+// finish closing, before the bar comes back.
 function trackKeyboard(): void {
   let width = window.innerWidth;
   let fullHeight = window.innerHeight;
-  window.addEventListener("resize", () => {
+  function update(): void {
     if (window.innerWidth !== width) {
       width = window.innerWidth;
       fullHeight = 0;
@@ -1322,9 +1321,16 @@ function trackKeyboard(): void {
       "keyboard-open",
       typing && fullHeight - window.innerHeight > 150,
     );
-  });
+  }
+  window.addEventListener("resize", update);
+  document.addEventListener("focusout", () => setTimeout(update, 500));
 }
 
+// Native-only bottom tab bar + "More" bottom sheet. The bar itself is in the
+// page's HTML (partials/native-chrome.html, with the active tab marked at
+// build time) so it is there in the first frame of every page; this wires its
+// taps and builds the sheet. Called only inside the Capacitor shell (gated by
+// isNativeApp() in the DOMContentLoaded init).
 function injectBottomNav(): void {
   const bar = document.querySelector<HTMLElement>("nav.bottom-nav");
   if (!bar) return;

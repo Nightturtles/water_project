@@ -10,25 +10,47 @@ import { test, expect, type BrowserContext } from "@playwright/test";
 // Make the page believe it runs inside the Capacitor shell. window.Capacitor
 // starts out native (as the real shell provides it, before any page script),
 // and stays native when @capacitor/core reassigns it during module init.
-async function forceNative(context: BrowserContext, platform: "android" | "ios"): Promise<void> {
-  await context.addInitScript((plat) => {
-    const patch = (v: Record<string, unknown>): Record<string, unknown> => {
-      v.isNativePlatform = () => true;
-      v.getPlatform = () => plat;
-      return v;
-    };
-    let real: unknown = patch({});
-    Object.defineProperty(window, "Capacitor", {
-      configurable: true,
-      enumerable: true,
-      get() {
-        return real;
-      },
-      set(v) {
-        real = v && typeof v === "object" ? patch(v as Record<string, unknown>) : v;
-      },
-    });
-  }, platform);
+// recordAppCalls stands in for the App plugin's native half and lists what it
+// is asked in window.__asked. It is set up here, not in an init script of its
+// own, because Playwright does not promise the order those run in.
+async function forceNative(
+  context: BrowserContext,
+  platform: "android" | "ios",
+  { recordAppCalls = false } = {},
+): Promise<void> {
+  await context.addInitScript(
+    ({ plat, record }) => {
+      const patch = (v: Record<string, unknown>): Record<string, unknown> => {
+        v.isNativePlatform = () => true;
+        v.getPlatform = () => plat;
+        return v;
+      };
+      const shell = patch({});
+      if (record) {
+        const asked: string[] = [];
+        (window as unknown as { __asked: string[] }).__asked = asked;
+        shell.PluginHeaders = [
+          { name: "App", methods: [{ name: "minimizeApp", rtype: "promise" }] },
+        ];
+        shell.nativePromise = (plugin: string, method: string) => {
+          asked.push(`${plugin}.${method}`);
+          return Promise.resolve();
+        };
+      }
+      let real: unknown = shell;
+      Object.defineProperty(window, "Capacitor", {
+        configurable: true,
+        enumerable: true,
+        get() {
+          return real;
+        },
+        set(v) {
+          real = v && typeof v === "object" ? patch(v as Record<string, unknown>) : v;
+        },
+      });
+    },
+    { plat: platform, record: recordAppCalls },
+  );
 }
 
 test.describe("native app chrome is in the first frame", () => {
@@ -135,6 +157,16 @@ test.describe("native app chrome is in the first frame", () => {
     await expect(bar).toBeHidden();
     await expect(filters).toBeHidden();
 
+    // Leaving the field brings them back even if the page stays short, so a
+    // window resize taken for the keyboard cannot leave the app without its bar.
+    await page.locator(".library-picker-close").focus();
+    await expect(bar).toBeVisible();
+    await expect(filters).toBeVisible();
+
+    await page.setViewportSize(full);
+    await page.locator(".library-picker-search-input").focus();
+    await page.setViewportSize(withKeyboard);
+    await expect(bar).toBeHidden();
     await page.setViewportSize(full);
     await expect(bar).toBeVisible();
     await expect(filters).toBeVisible();
@@ -174,19 +206,7 @@ test.describe("native app chrome is in the first frame", () => {
   });
 
   test("android: Back on the first page leaves the app", async ({ context, page }) => {
-    await forceNative(context, "android");
-    // Stand in for the App plugin's native half, and record what it is asked.
-    await context.addInitScript(() => {
-      const w = window as unknown as { Capacitor: Record<string, unknown>; __asked: string[] };
-      w.__asked = [];
-      w.Capacitor.PluginHeaders = [
-        { name: "App", methods: [{ name: "minimizeApp", rtype: "promise" }] },
-      ];
-      w.Capacitor.nativePromise = (plugin: string, method: string) => {
-        w.__asked.push(`${plugin}.${method}`);
-        return Promise.resolve();
-      };
-    });
+    await forceNative(context, "android", { recordAppCalls: true });
     const back = () => page.evaluate(() => document.dispatchEvent(new Event("backbutton")));
     const asked = () => page.evaluate(() => (window as unknown as { __asked: string[] }).__asked);
 
