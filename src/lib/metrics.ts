@@ -1189,6 +1189,25 @@ export function buildStoredTargetProfile(
 }
 
 /**
+ * Carry the fields an edit to the numbers must not change from the saved
+ * profile onto its rebuilt copy: sharing, attribution, tags and roast.
+ * buildTargetRow (sync.ts) writes every one of them to the account and fills in
+ * a default for any that is missing, so a field left out here is lost for good.
+ */
+export function keepProfileMetadata(
+  profile: TargetProfile,
+  original: TargetProfile | null | undefined,
+): TargetProfile {
+  if (!original) return profile;
+  if (original.isPublic) profile.isPublic = true;
+  if (original.creatorDisplayName) profile.creatorDisplayName = original.creatorDisplayName;
+  if (original.tags) profile.tags = original.tags;
+  if (original.roast) profile.roast = original.roast;
+  if ("creatorUserId" in original) profile.creatorUserId = original.creatorUserId;
+  return profile;
+}
+
+/**
  * Mineral ids whose combined g/L in the brew water exceeds the approximate
  * solubility cap from MINERAL_SOLUBILITY_G_PER_L_25C_APPROX. Used by the
  * recipe builder to warn when any single mineral's total contribution (summed

@@ -71,14 +71,22 @@ function bootstrap(): void {
 }
 
 // Android's Back closes an open dialog or the More sheet first, and goes back a
-// page only when nothing is open. Having a "backButton" listener is what turns
-// off the App plugin's default (always go back a page). The plugin then also
-// fires "backbutton" on the document, which is where the work is done because
-// that event always reaches the page on screen. A page loaded ahead of time
-// registers once it is shown: the bridge drops all listeners on a page change.
+// page only when nothing is open. On the first page it leaves the app, which
+// stays in the background, as Android's own Back would leave it.
+//
+// Having a "backButton" listener is what turns off the App plugin's default
+// (always go back a page). The plugin then also fires "backbutton" on the
+// document, which is where the work is done because that event always reaches
+// the page on screen. A page loaded ahead of time registers once it is shown:
+// the bridge drops all listeners on a page change.
 function initBackButton(): void {
   document.addEventListener("backbutton", () => {
-    if (!closeTopOverlay()) history.back();
+    if (closeTopOverlay()) return;
+    // Missing on WebView 101 and older, where Back on the first page still
+    // does nothing.
+    const { navigation } = window as Window & { navigation?: { canGoBack: boolean } };
+    if (navigation?.canGoBack === false) App.minimizeApp().catch(() => {});
+    else history.back();
   });
   void whenPageActivated().then(() => {
     App.addListener("backButton", () => {}).catch(() => {});

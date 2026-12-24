@@ -151,5 +151,5 @@ Project skills live in `.claude/skills/` (committed): `build-ios`, `build-androi
 - [e2e/README.md](e2e/README.md) — smoke runbooks and when to use them.
 - [SUPABASE_PLAN.md](SUPABASE_PLAN.md) — backend design notes.
 - [SUPABASE_SMTP.md](SUPABASE_SMTP.md) — Resend custom SMTP setup so auth emails don't land in spam.
-- [SPLASH_HANDOFF.md](SPLASH_HANDOFF.md) — the native cold-start dark-screen investigation (solved) and how the launch splash is configured.
+- [SPLASH_HANDOFF.md](SPLASH_HANDOFF.md) — the native cold-start dark-screen investigation (solved), how the launch splash is configured, and the copy of it that `MainActivity.java` lays over the page on Android 12+ while the real one leaves.
 - [store/UPLOAD.md](store/UPLOAD.md) — TestFlight and Play upload runbook, including the Xcode version the iOS build needs.
