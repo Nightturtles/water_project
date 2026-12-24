@@ -347,7 +347,8 @@ export const SOURCE_PRESETS: Record<string, { label: string; [key: string]: unkn
 // the corresponding Supabase rows (migrations 002/006/007/010 seed/refresh them;
 // 20260606060755 recategorizes eaf-rpavlis to espresso and renames the "and"
 // recipes to "&"; 20261122191254 moves cafelytic-filter to the 2.0 values and
-// keeps the old ones as the non-starter cafelytic-filter-sulfate-free) so the
+// keeps the old ones as the non-starter cafelytic-filter-sulfate-free;
+// 20261224065602 rewords the cafelytic-filter description) so the
 // shim and the loaded library don't disagree. If you
 // change a value or the key order here, update the migration too.
 export const TARGET_PRESETS: Record<string, TargetProfile> = {
@@ -364,7 +365,8 @@ export const TARGET_PRESETS: Record<string, TargetProfile> = {
     bicarbonate: 13,
     description:
       "Cafelytic in-house light-roast filter recipe. " +
-      "Mg-dominant with a chloride and sulfate blend, sodium-free, K-buffered.",
+      "Mg-dominant with a chloride and sulfate blend. Buffered with potassium bicarbonate; " +
+      "baking soda also works and adds a little sodium.",
   },
   sca: {
     label: "SCA Standard",
@@ -577,6 +579,10 @@ export const LOTUS_CONCENTRATE_IDS: readonly string[] = BRAND_CONCENTRATE_IDS.fi
 //  - Upper KH and GH bounds are tighter than filter to flag the
 //    scale risk that espresso boilers face above ~70-100 ppm CaCO3
 //    alkalinity (Barista Hustle / ThirdWaveWater / EspressoAF guidance).
+// The filter KH and calcium warnMin sit below the house recipe's targets (KH 11,
+// Ca 4) by more than one 0.01 g rounding step can take off at everyday volumes.
+// At 10 and 4 the app's own default recipe was flagged or not depending on how
+// its doses happened to round (tests/dosing.test.ts).
 export const WATER_PROFILE_RANGE_BANDS: Record<"filter" | "espresso", BrewMethodRangeBands> = {
   filter: {
     tds: {
@@ -590,7 +596,7 @@ export const WATER_PROFILE_RANGE_BANDS: Record<"filter" | "espresso", BrewMethod
     kh: {
       preferredMin: 30,
       preferredMax: 90,
-      warnMin: 10,
+      warnMin: 7,
       warnMax: 130,
       dangerMin: 5,
       dangerMax: 200,
@@ -606,7 +612,7 @@ export const WATER_PROFILE_RANGE_BANDS: Record<"filter" | "espresso", BrewMethod
     calcium: {
       preferredMin: 8,
       preferredMax: 90,
-      warnMin: 4,
+      warnMin: 2.5,
       warnMax: 120,
       dangerMin: null,
       dangerMax: 160,

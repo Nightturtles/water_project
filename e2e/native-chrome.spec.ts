@@ -140,6 +140,34 @@ test.describe("native app chrome is in the first frame", () => {
     await page.waitForURL("**/taste.html");
   });
 
+  test("android: Back on the first page leaves the app", async ({ context, page }) => {
+    await forceNative(context, "android");
+    // Stand in for the App plugin's native half, and record what it is asked.
+    await context.addInitScript(() => {
+      const w = window as unknown as { Capacitor: Record<string, unknown>; __asked: string[] };
+      w.__asked = [];
+      w.Capacitor.PluginHeaders = [
+        { name: "App", methods: [{ name: "minimizeApp", rtype: "promise" }] },
+      ];
+      w.Capacitor.nativePromise = (plugin: string, method: string) => {
+        w.__asked.push(`${plugin}.${method}`);
+        return Promise.resolve();
+      };
+    });
+    const back = () => page.evaluate(() => document.dispatchEvent(new Event("backbutton")));
+    const asked = () => page.evaluate(() => (window as unknown as { __asked: string[] }).__asked);
+
+    await page.goto("/index.html");
+    await page.goto("/taste.html");
+    await back();
+    await page.waitForURL("**/index.html");
+    expect(await asked()).toEqual([]);
+
+    await back();
+    await expect.poll(asked).toEqual(["App.minimizeApp"]);
+    await expect(page).toHaveURL(/index\.html/);
+  });
+
   test("a tapped tab takes the highlight on the page being left", async ({ context, page }) => {
     await forceNative(context, "android");
     await page.goto("/recipe.html");

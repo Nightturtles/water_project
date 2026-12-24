@@ -493,6 +493,27 @@ describe("buildStoredTargetProfile", () => {
   });
 });
 
+describe("keepProfileMetadata", () => {
+  const rebuilt = () => metrics.buildStoredTargetProfile("X", {}, "", { brewMethod: "filter" });
+
+  test("an edit keeps roast, tags, sharing and attribution", () => {
+    const original = {
+      ...rebuilt(),
+      roast: ["light"],
+      tags: ["Bright"],
+      isPublic: true,
+      creatorDisplayName: "Ada",
+      creatorUserId: null,
+    };
+    expect(metrics.keepProfileMetadata(rebuilt(), original)).toEqual(original);
+  });
+
+  test("adds nothing the original did not have", () => {
+    expect(metrics.keepProfileMetadata(rebuilt(), rebuilt())).toEqual(rebuilt());
+    expect(metrics.keepProfileMetadata(rebuilt(), undefined)).toEqual(rebuilt());
+  });
+});
+
 describe("getRecipeOverLimitMineralIds", () => {
   test("empty input → []", () => {
     expect(metrics.getRecipeOverLimitMineralIds({})).toEqual([]);

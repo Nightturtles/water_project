@@ -26,6 +26,7 @@ import {
   calculateSo4ClRatio,
   evaluateWaterProfileRanges,
   buildStoredTargetProfile,
+  keepProfileMetadata,
 } from "../lib/metrics";
 import { computeDoses } from "../lib/dosing";
 import type { DosingKit, DosingResult, DosingTarget } from "../lib/dosing";
@@ -817,13 +818,7 @@ function main(): void {
         brewMethod: activeBrewMethod,
       };
     }
-    // Preserve library sharing / attribution fields from the original profile.
-    if (orig) {
-      if (orig.isPublic) profile.isPublic = true;
-      if (orig.creatorDisplayName) profile.creatorDisplayName = orig.creatorDisplayName;
-      if (orig.tags) profile.tags = orig.tags;
-      if ("creatorUserId" in orig) profile.creatorUserId = orig.creatorUserId;
-    }
+    keepProfileMetadata(profile, orig);
     const profiles = loadCustomTargetProfiles();
     profiles[currentProfile] = profile;
     if (!saveCustomTargetProfiles(profiles)) {

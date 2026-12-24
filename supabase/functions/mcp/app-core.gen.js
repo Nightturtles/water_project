@@ -1,7 +1,7 @@
 // GENERATED FILE - do not edit. Source: src/lib/mcp-core.ts
 // Regenerate with: npm run mcp:build
-// source-hash: e10dbc7cb3916ca37c970de4b9c88afad700f47170644303b2992c3d24d486ba
-// body-hash: 66cf06ad5f55ac30e95a9d1dc2f095e98b7e6727abff8ae92710dc9cfc74cd9c
+// source-hash: 9f7c4ffc1e948b30d69f9d0e6d3bf4dcff97aa45be78f2ff921868a1f6ed36df
+// body-hash: 556f0103efdaf0ff380fc240e5053193e60a5817ca86155e865291adb95e9c91
 // deno-lint-ignore-file
 // deno-fmt-ignore-file
 // src/lib/constants.ts
@@ -224,7 +224,7 @@ const TARGET_PRESETS = {
 		sulfate: 16,
 		chloride: 26,
 		bicarbonate: 13,
-		description: "Cafelytic in-house light-roast filter recipe. Mg-dominant with a chloride and sulfate blend, sodium-free, K-buffered."
+		description: "Cafelytic in-house light-roast filter recipe. Mg-dominant with a chloride and sulfate blend. Buffered with potassium bicarbonate; baking soda also works and adds a little sodium."
 	},
 	sca: {
 		label: "SCA Standard",
@@ -385,7 +385,7 @@ const WATER_PROFILE_RANGE_BANDS = {
 		kh: {
 			preferredMin: 30,
 			preferredMax: 90,
-			warnMin: 10,
+			warnMin: 7,
 			warnMax: 130,
 			dangerMin: 5,
 			dangerMax: 200
@@ -401,7 +401,7 @@ const WATER_PROFILE_RANGE_BANDS = {
 		calcium: {
 			preferredMin: 8,
 			preferredMax: 90,
-			warnMin: 4,
+			warnMin: 2.5,
 			warnMax: 120,
 			dangerMin: null,
 			dangerMax: 160

@@ -12,7 +12,13 @@ import { test, expect, beforeEach } from "vitest";
 import fixture from "./fixtures/library-canonical-recipes.json";
 import { buildDosingKit, computeDoses, STARTER_MINERALS } from "../src/lib/dosing";
 import type { DosingKit, DosingTarget } from "../src/lib/dosing";
-import { MINERAL_DB, HCO3_TO_CACO3, ALK_TO_BAKING_SODA } from "../src/lib/constants";
+import {
+  MINERAL_DB,
+  HCO3_TO_CACO3,
+  ALK_TO_BAKING_SODA,
+  TARGET_PRESETS,
+} from "../src/lib/constants";
+import { evaluateWaterProfileRanges } from "../src/lib/metrics";
 import {
   DEFAULT_SELECTED_MINERALS,
   getActiveStockSpecs,
@@ -495,4 +501,27 @@ test("doses for the canonical library recipes match the committed table", async 
     }
   }
   await expect(lines.join("\n") + "\n").toMatchFileSnapshot("./__snapshots__/dosing-golden.txt");
+});
+
+// The first thing a new user sees: the default recipe, dosed from the starter
+// minerals. Its targets sit near the filter bands' lower edges, and the doses
+// are rounded to 0.01 g, so at some volumes the app used to warn about its own
+// default recipe (1 L: "Calcium is too low"; 1.85 L: "KH is too low").
+test("the default recipe raises no range warning at everyday volumes", () => {
+  const target = TARGET_PRESETS["cafelytic-filter"] as DosingTarget;
+  for (const volumeL of [
+    0.25, 0.5, 0.75, 0.8, 0.9, 1, 1.2, 1.5, 1.7, 1.85, 2, 3, 3.785, 5, 18.927,
+  ]) {
+    const r = computeDoses({
+      sourceWater: DISTILLED,
+      target,
+      volumeL,
+      kit: powders(STARTER_MINERALS),
+    });
+    const { findings } = evaluateWaterProfileRanges(r.finalIons, {
+      ...r.rangeSources,
+      brewMethod: "filter",
+    });
+    expect({ volumeL, findings }).toEqual({ volumeL, findings: [] });
+  }
 });
